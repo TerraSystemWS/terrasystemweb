@@ -45,7 +45,7 @@ export async function createTicket(_: TicketFormState, form: FormData): Promise<
     return { ok: true, message: "Pedido registado na demonstração. Com o sistema ligado, recebe o número do pedido por correio e a equipa é avisada de imediato." };
   }
   if (!(await post("/api/terra/tickets", values))) {
-    return { ok: false, message: "O pedido não foi enviado. Tente de novo ou escreva para comercial@terrasystem.cv.", values };
+    return { ok: false, message: "O pedido não foi enviado. Tente de novo ou escreva para terra.systemltd@gmail.com.", values };
   }
   return { ok: true, message: "Pedido enviado. Recebe a confirmação e o número do pedido por correio eletrónico." };
 }

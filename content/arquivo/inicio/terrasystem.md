@@ -22,4 +22,4 @@ A **TerraSystem — Soluções Informáticas, Sociedade Unipessoal, Lda** é uma
 | Firma | TerraSystem — Soluções Informáticas, Sociedade Unipessoal, Lda |
 | NIF | 282670009 |
 | Sede | Fazenda, Rua Caixa Económica, Praia |
-| Correio | comercial@terrasystem.cv |
+| Correio | terra.systemltd@gmail.com |

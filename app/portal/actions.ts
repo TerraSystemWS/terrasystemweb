@@ -30,7 +30,7 @@ export async function login(_: LoginState, form: FormData): Promise<LoginState> 
   if (USING_MOCK) {
     if (!LOCAL_AUTH_CONFIGURED) {
       console.error("[login] TERRA_PORTAL_EMAIL / TERRA_PORTAL_PASSWORD_HASH / TERRA_SESSION_SECRET em falta");
-      return { error: "A área de cliente está temporariamente indisponível. Escreva para comercial@terrasystem.cv.", email };
+      return { error: "A área de cliente está temporariamente indisponível. Escreva para terra.systemltd@gmail.com.", email };
     }
     if (!checkCredentials(email, password)) {
       await new Promise((r) => setTimeout(r, 600)); // trava tentativas em série

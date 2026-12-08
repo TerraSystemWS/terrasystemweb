@@ -6,7 +6,7 @@ updated: 2026-12-08
 
 ## Quem somos
 
-Este site é da **TerraSystem — Soluções Informáticas, Sociedade Unipessoal, Lda**, NIF 282670009, com sede em Fazenda, Rua Caixa Económica, Praia, Cabo Verde ([comercial@terrasystem.cv](mailto:comercial@terrasystem.cv)). Ao usar o site aceita estes termos.
+Este site é da **TerraSystem — Soluções Informáticas, Sociedade Unipessoal, Lda**, NIF 282670009, com sede em Fazenda, Rua Caixa Económica, Praia, Cabo Verde ([terra.systemltd@gmail.com](mailto:terra.systemltd@gmail.com)). Ao usar o site aceita estes termos.
 
 ## Informação do site
 

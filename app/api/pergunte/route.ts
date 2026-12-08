@@ -40,7 +40,7 @@ export async function POST(req: Request) {
     return text(pt ? `A pergunta é demasiado longa (máximo ${LIMITS.question} caracteres).` : `The question is too long (max ${LIMITS.question} characters).`, 400);
   }
   if (limited(ip)) {
-    return text(pt ? "Fez muitas perguntas seguidas. Espere uns minutos ou escreva para comercial@terrasystem.cv." : "Too many questions in a row. Wait a few minutes or write to comercial@terrasystem.cv.", 429);
+    return text(pt ? "Fez muitas perguntas seguidas. Espere uns minutos ou escreva para terra.systemltd@gmail.com." : "Too many questions in a row. Wait a few minutes or write to terra.systemltd@gmail.com.", 429);
   }
 
   if (!ASSISTANT_ENABLED) return text(localAnswer(question, locale));
@@ -61,7 +61,7 @@ export async function POST(req: Request) {
         for await (const chunk of answer(ASSISTANT_PROVIDER, turns, abort.signal)) {
           if ("text" in chunk) controller.enqueue(encoder.encode(chunk.text));
           else if (chunk.stop === "blocked") {
-            controller.enqueue(encoder.encode(pt ? "\n\nNão posso responder a isto. Para outras questões escreva para comercial@terrasystem.cv." : "\n\nI can't answer that. For anything else write to comercial@terrasystem.cv."));
+            controller.enqueue(encoder.encode(pt ? "\n\nNão posso responder a isto. Para outras questões escreva para terra.systemltd@gmail.com." : "\n\nI can't answer that. For anything else write to terra.systemltd@gmail.com."));
           } else if (chunk.stop === "truncated") controller.enqueue(encoder.encode("…"));
         }
       } catch (error) {
@@ -70,8 +70,8 @@ export async function POST(req: Request) {
           const busy = isBusy(error);
           controller.enqueue(encoder.encode(
             busy
-              ? (pt ? "\n\nO assistente está muito procurado neste momento. Tente de novo daqui a um minuto ou escreva para comercial@terrasystem.cv." : "\n\nThe assistant is very busy right now. Try again in a minute or write to comercial@terrasystem.cv.")
-              : (pt ? "\n\nO assistente não está disponível agora. Tente mais tarde ou escreva para comercial@terrasystem.cv." : "\n\nThe assistant is unavailable right now. Try later or write to comercial@terrasystem.cv."),
+              ? (pt ? "\n\nO assistente está muito procurado neste momento. Tente de novo daqui a um minuto ou escreva para terra.systemltd@gmail.com." : "\n\nThe assistant is very busy right now. Try again in a minute or write to terra.systemltd@gmail.com.")
+              : (pt ? "\n\nO assistente não está disponível agora. Tente mais tarde ou escreva para terra.systemltd@gmail.com." : "\n\nThe assistant is unavailable right now. Try later or write to terra.systemltd@gmail.com."),
           ));
         }
       } finally {

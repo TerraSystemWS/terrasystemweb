@@ -1,74 +1,54 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { pickScene, type Mass, type Scene } from "@/lib/islands";
+import { loadRelief, pickScene, type Relief, type Scene } from "@/lib/islands";
 
-// Relevo procedural das ilhas de Cabo Verde (ver lib/islands.ts). A cada visita é
-// escolhida uma ilha ou ilhéu diferente. As isolinhas são calculadas a cada fotograma
-// com marching squares sobre uma grelha de alturas; o cursor levanta o terreno à sua
-// volta e a leitura mostra a altitude no ponto. Tudo corre no browser, sem imagens.
+// Relevo real das ilhas de Cabo Verde (ver lib/islands.ts e scripts/build-relief.mjs).
+// A cada visita é escolhida uma ilha ou ilhéu diferente. As isolinhas são calculadas no
+// browser com marching squares sobre a grelha de altitudes: a costa a tracejado, as
+// curvas de nível por dentro e as batimétricas por fora. O cursor levanta o terreno à
+// sua volta e a leitura mostra a altitude (ou a profundidade) real no ponto.
 
-const STEP = 0.05; // equidistância entre isolinhas (em unidades de altura)
+const LAND_STEPS = [10, 20, 25, 50, 100, 200];
+const SEA_LEVELS = [-50, -100, -200, -500, -1000, -1500, -2000, -2500, -3000, -3500];
+const COAST = 0.5; // m: um pouco acima de zero, para o mar raso não fazer ruído
 
-function hash(x: number, y: number): number {
-  let h = (x * 374761393 + y * 668265263) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
-}
-
-function valueNoise(x: number, y: number): number {
-  const xi = Math.floor(x), yi = Math.floor(y);
-  const xf = x - xi, yf = y - yi;
-  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
-  const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
-  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-}
-
-function fbm(x: number, y: number): number {
-  return valueNoise(x, y) * 0.55 + valueNoise(x * 2.1, y * 2.1) * 0.28 + valueNoise(x * 4.3, y * 4.3) * 0.17;
-}
+// Equidistância "redonda" para ter umas 12 a 16 curvas de nível em terra.
+const landStep = (max: number) => LAND_STEPS.find((s) => max / s <= 16) ?? 200;
 
 type Pointer = { x: number; y: number; strength: number };
 
-// Fogo: cone vulcânico, caldeira (Chã das Caldeiras) aberta a leste e o Pico no interior.
-function fogoHeight(x: number, y: number, n: number): number {
-  const r = Math.hypot(x, y * 1.08);
-  let h = 1.05 - r * 1.08 + n * 0.22 * Math.min(1, r + 0.3);
-  const cx = x - 0.12, cy = y + 0.02;
-  const cr = Math.hypot(cx, cy);
-  const open = 0.5 + 0.5 * Math.tanh((cx - 0.05) * 6);
-  h -= 0.36 * Math.exp(-(cr * cr) / 0.07) * (1 - 0.65 * open);
-  const px = x - 0.2, py = y - 0.05;
-  h += 0.5 * Math.exp(-(px * px + py * py) / 0.012);
-  return h;
-}
-
-function massHeight(m: Mass, x: number, y: number, n: number): number {
-  const th = ((m.rot ?? 0) * Math.PI) / 180;
-  const dx = x - m.x, dy = -(y - m.y); // y para cima, para a rotação ser anti-horária no ecrã
-  const u = dx * Math.cos(th) + dy * Math.sin(th);
-  const v = -dx * Math.sin(th) + dy * Math.cos(th);
-  const d = Math.hypot(u / m.rx, v / m.ry) + n * 0.32 * (m.rough ?? 1);
-  let h = d < 1 ? (1 - d) * m.base : (1 - d) * 0.45;
-  const inside = Math.max(0, Math.min(1, (1.05 - d) * 4));
-  for (const p of m.peaks ?? []) h += p.h * inside * Math.exp(-((x - p.x) ** 2 + (y - p.y) ** 2) / p.s);
-  for (const p of m.dips ?? []) h -= p.h * Math.exp(-((x - p.x) ** 2 + (y - p.y) ** 2) / p.s);
-  return h;
-}
-
-function height(scene: Scene, x: number, y: number, t: number, p: Pointer | null): number {
-  const n = fbm(x * 2.2 + t * 0.04, y * 2.2 - t * 0.03) - 0.5;
-  let h: number;
-  if (scene.fogo) h = fogoHeight(x, y, n);
-  else {
-    h = -Infinity;
-    for (const m of scene.masses) h = Math.max(h, massHeight(m, x, y, n));
+function contour(ctx: CanvasRenderingContext2D, field: Float32Array, cols: number, rows: number, cell: number, level: number) {
+  ctx.beginPath();
+  for (let j = 0; j < rows - 1; j++) {
+    for (let i = 0; i < cols - 1; i++) {
+      const a = field[j * cols + i], b = field[j * cols + i + 1];
+      const c = field[(j + 1) * cols + i + 1], d = field[(j + 1) * cols + i];
+      if (Number.isNaN(a + b + c + d)) continue;
+      const idx = (a > level ? 8 : 0) | (b > level ? 4 : 0) | (c > level ? 2 : 0) | (d > level ? 1 : 0);
+      if (idx === 0 || idx === 15) continue;
+      const x = i * cell, y = j * cell;
+      const top = () => [x + cell * ((level - a) / (b - a)), y] as const;
+      const right = () => [x + cell, y + cell * ((level - b) / (c - b))] as const;
+      const bottom = () => [x + cell * ((level - d) / (c - d)), y + cell] as const;
+      const left = () => [x, y + cell * ((level - a) / (d - a))] as const;
+      const seg = (p: readonly [number, number], q: readonly [number, number]) => {
+        ctx.moveTo(p[0], p[1]);
+        ctx.lineTo(q[0], q[1]);
+      };
+      switch (idx) {
+        case 1: case 14: seg(left(), bottom()); break;
+        case 2: case 13: seg(bottom(), right()); break;
+        case 3: case 12: seg(left(), right()); break;
+        case 4: case 11: seg(top(), right()); break;
+        case 5: seg(left(), top()); seg(bottom(), right()); break;
+        case 6: case 9: seg(top(), bottom()); break;
+        case 7: case 8: seg(left(), top()); break;
+        case 10: seg(left(), bottom()); seg(top(), right()); break;
+      }
+    }
   }
-  if (p) {
-    const dx = x - p.x, dy = y - p.y;
-    h += 0.22 * p.strength * Math.exp(-(dx * dx + dy * dy) / 0.02);
-  }
-  return h;
+  ctx.stroke();
 }
 
 export function TerrainHero({ locale = "pt" }: { locale?: "pt" | "en" }) {
@@ -77,34 +57,45 @@ export function TerrainHero({ locale = "pt" }: { locale?: "pt" | "en" }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [readout, setReadout] = useState<{ x: number; y: number; m: number } | null>(null);
   const [scene, setScene] = useState<Scene | null>(null);
+  const [relief, setRelief] = useState<Relief | null>(null);
 
   // Escolhida só no browser (depois da hidratação), para não haver diferença entre
   // o HTML do servidor e o do cliente.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => setScene(pickScene()), []);
+  useEffect(() => {
+    const s = pickScene();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setScene(s);
+    let alive = true;
+    loadRelief(s.id).then((r) => alive && setRelief(r)).catch((e) => console.warn(e));
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
-    if (!scene) return;
+    if (!scene || !relief) return;
     const el = canvas.current!;
     const ctx = el.getContext("2d")!;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let w = 0, h = 0, dpr = 1, cell = 7, cols = 0, rows = 0;
-    let field = new Float32Array(0);
-    let raf = 0, visible = true, last = 0;
+    const { cols: gc, rows: gr, data } = relief;
+    const maxLand = Math.max(1, relief.peak.m);
+    const step = landStep(maxLand);
+    const calib = scene.peakM / maxLand; // a leitura bate com a altitude oficial do pico
+    let w = 0, h = 0, dpr = 1, cell = 6, cols = 0, rows = 0;
+    let base = new Float32Array(0), field = new Float32Array(0);
+    let ox = 0, oy = 0, scale = 1;
+    let raf = 0;
     const t0 = performance.now();
+    const intro = reduce ? 0 : 1600;
     let pointer: Pointer | null = null;
     let target: { x: number; y: number } | null = null;
-    let sceneMax = 1;
 
-    // geometria da ilha no ecrã
-    const geo = () => {
-      const wide = w > 900;
-      const R = (wide ? Math.min(w * 0.3, h * 0.46) : Math.min(w * 0.62, h * 0.42)) * (scene.zoom ?? 1);
-      return { cx: wide ? w * 0.7 : w * 0.62, cy: wide ? h * 0.52 : h * 0.62, R };
-    };
-    const toLocal = (sx: number, sy: number) => {
-      const g = geo();
-      return { x: (sx - g.cx) / g.R, y: (sy - g.cy) / g.R };
+    // Altitude real (m) num ponto do ecrã, por interpolação bilinear; NaN fora da grelha.
+    const sample = (sx: number, sy: number) => {
+      const gx = (sx - ox) / scale, gy = (sy - oy) / scale;
+      if (gx < 0 || gy < 0 || gx > gc - 1 || gy > gr - 1) return NaN;
+      const i = Math.min(gc - 2, Math.floor(gx)), j = Math.min(gr - 2, Math.floor(gy));
+      const fx = gx - i, fy = gy - j;
+      const a = data[j * gc + i], b = data[j * gc + i + 1], c = data[(j + 1) * gc + i], d = data[(j + 1) * gc + i + 1];
+      return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
     };
 
     const resize = () => {
@@ -114,111 +105,114 @@ export function TerrainHero({ locale = "pt" }: { locale?: "pt" | "en" }) {
       h = rect.height;
       el.width = Math.round(w * dpr);
       el.height = Math.round(h * dpr);
-      cell = w > 900 ? 6 : 8;
+      const wide = w > 900;
+      cell = wide ? 5 : 6;
+      // Desktop: à direita do texto. Telemóvel: por cima do texto (o hero é mais alto).
+      const area = wide ? { x: w * 0.38, y: 0, w: w * 0.62, h } : { x: 0, y: h * 0.02, w, h: h * 0.4 };
+      scale = Math.min(area.w / (gc - 1), area.h / (gr - 1)) * 1.12;
+      ox = area.x + (area.w - (gc - 1) * scale) / 2;
+      oy = area.y + (area.h - (gr - 1) * scale) / 2;
       cols = Math.ceil(w / cell) + 1;
       rows = Math.ceil(h / cell) + 1;
-      field = new Float32Array(cols * rows);
+      base = new Float32Array(cols * rows);
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) base[j * cols + i] = sample(i * cell, j * cell);
+      field = new Float32Array(base);
     };
 
     const draw = (now: number) => {
-      const t = reduce ? 0 : (now - t0) / 1000;
-      if (pointer && target) {
-        pointer.x += (target.x - pointer.x) * 0.12;
-        pointer.y += (target.y - pointer.y) * 0.12;
-        pointer.strength = Math.min(1, pointer.strength + 0.05);
-      } else if (pointer) {
-        pointer.strength -= 0.03;
-        if (pointer.strength <= 0) pointer = null;
-      }
+      const p = intro ? Math.min(1, (now - t0) / intro) : 1;
+      const ease = 1 - (1 - p) ** 3;
 
-      const g = geo();
-      let max = -Infinity, min = Infinity;
-      for (let j = 0; j < rows; j++) {
-        for (let i = 0; i < cols; i++) {
-          const v = height(scene, (i * cell - g.cx) / g.R, (j * cell - g.cy) / g.R, t, pointer);
-          field[j * cols + i] = v;
-          if (v > max) max = v;
-          if (v < min) min = v;
+      // O cursor levanta o terreno (só em terra e perto da costa).
+      field.set(base);
+      if (pointer) {
+        const r = 70, amp = maxLand * 0.2 * pointer.strength;
+        const i0 = Math.max(0, Math.floor((pointer.x - r * 2) / cell)), i1 = Math.min(cols - 1, Math.ceil((pointer.x + r * 2) / cell));
+        const j0 = Math.max(0, Math.floor((pointer.y - r * 2) / cell)), j1 = Math.min(rows - 1, Math.ceil((pointer.y + r * 2) / cell));
+        for (let j = j0; j <= j1; j++) {
+          for (let i = i0; i <= i1; i++) {
+            const k = j * cols + i;
+            if (Number.isNaN(field[k])) continue;
+            const dx = i * cell - pointer.x, dy = j * cell - pointer.y;
+            field[k] += amp * Math.exp(-(dx * dx + dy * dy) / (2 * r * r));
+          }
         }
       }
-      if (!pointer) sceneMax = max;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      const lo = Math.ceil(min / STEP), hi = Math.floor(max / STEP);
-      for (let k = lo; k <= hi; k++) {
-        const level = k * STEP;
-        const index = k % 5 === 0;
-        if (level < 0) {
-          // batimetria: linhas finas e claras, só algumas
-          if (k % 2 !== 0 || level < -0.5) continue;
-          ctx.strokeStyle = `rgba(131,172,212,${0.35 + level})`;
-          ctx.lineWidth = 0.8;
-        } else if (k === 0) {
-          ctx.strokeStyle = "rgba(16,73,126,0.9)"; // linha de costa
-          ctx.lineWidth = 1.6;
-        } else {
-          ctx.strokeStyle = index ? "rgba(25,103,174,0.85)" : "rgba(25,103,174,0.38)";
-          ctx.lineWidth = index ? 1.25 : 0.75;
-        }
-        ctx.beginPath();
-        for (let j = 0; j < rows - 1; j++) {
-          for (let i = 0; i < cols - 1; i++) {
-            const a = field[j * cols + i], b = field[j * cols + i + 1];
-            const c = field[(j + 1) * cols + i + 1], d = field[(j + 1) * cols + i];
-            const idx = (a > level ? 8 : 0) | (b > level ? 4 : 0) | (c > level ? 2 : 0) | (d > level ? 1 : 0);
-            if (idx === 0 || idx === 15) continue;
-            const x = i * cell, y = j * cell;
-            const top = () => [x + cell * ((level - a) / (b - a)), y] as const;
-            const right = () => [x + cell, y + cell * ((level - b) / (c - b))] as const;
-            const bottom = () => [x + cell * ((level - d) / (c - d)), y + cell] as const;
-            const left = () => [x, y + cell * ((level - a) / (d - a))] as const;
-            const seg = (p: readonly [number, number], q: readonly [number, number]) => {
-              ctx.moveTo(p[0], p[1]);
-              ctx.lineTo(q[0], q[1]);
-            };
-            switch (idx) {
-              case 1: case 14: seg(left(), bottom()); break;
-              case 2: case 13: seg(bottom(), right()); break;
-              case 3: case 12: seg(left(), right()); break;
-              case 4: case 11: seg(top(), right()); break;
-              case 5: seg(left(), top()); seg(bottom(), right()); break;
-              case 6: case 9: seg(top(), bottom()); break;
-              case 7: case 8: seg(left(), top()); break;
-              case 10: seg(left(), bottom()); seg(top(), right()); break;
-            }
-          }
-        }
-        ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 1. Batimétricas, cada vez mais claras com a profundidade.
+      ctx.lineWidth = 0.8;
+      SEA_LEVELS.forEach((level, n) => {
+        ctx.strokeStyle = `rgba(110,155,200,${(0.5 - n * 0.04) * ease})`;
+        contour(ctx, field, cols, rows, cell, level);
+      });
+      // 2. Curvas de nível em terra, a subir durante a entrada; mestras a cada 5.
+      const top = maxLand * 1.3 * ease;
+      for (let level = step; level <= top; level += step) {
+        const index = (level / step) % 5 === 0;
+        ctx.strokeStyle = index ? "rgba(25,103,174,0.85)" : "rgba(25,103,174,0.4)";
+        ctx.lineWidth = index ? 1.25 : 0.75;
+        contour(ctx, field, cols, rows, cell, level);
       }
+
+      // 3. Linha de costa a tracejado.
+      ctx.strokeStyle = `rgba(16,73,126,${0.95 * ease})`;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 4]);
+      contour(ctx, field, cols, rows, cell, COAST);
+      ctx.setLineDash([]);
+
+      // 4. Tudo esbatido nas bordas da grelha, para não se ver o retângulo dos dados
+      // (nem as ilhas vizinhas cortadas a direito).
+      const gcx = ox + ((gc - 1) * scale) / 2, gcy = oy + ((gr - 1) * scale) / 2;
+      const rad = (Math.max(gc, gr) * scale) / 2;
+      const mask = ctx.createRadialGradient(gcx, gcy, rad * 0.6, gcx, gcy, rad);
+      mask.addColorStop(0, "rgba(0,0,0,1)");
+      mask.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.globalCompositeOperation = "destination-in";
+      ctx.fillStyle = mask;
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "source-over";
+
+      return p < 1;
     };
 
-    const loop = (now: number) => {
-      raf = requestAnimationFrame(loop);
-      if (!visible || now - last < 40) return; // ~25 fps chega para um relevo
-      last = now;
-      draw(now);
+    // Desenha só quando é preciso: na entrada e enquanto o cursor mexe no terreno.
+    const tick = (now: number) => {
+      raf = 0;
+      if (pointer && target) {
+        pointer.x += (target.x - pointer.x) * 0.2;
+        pointer.y += (target.y - pointer.y) * 0.2;
+        pointer.strength = Math.min(1, pointer.strength + 0.08);
+      } else if (pointer) {
+        pointer.strength -= 0.06;
+        if (pointer.strength <= 0) pointer = null;
+      }
+      const animating = draw(now);
+      const settling = pointer && (!target || Math.abs(target.x - pointer.x) + Math.abs(target.y - pointer.y) > 0.5 || pointer.strength < 1);
+      if (animating || settling) raf = requestAnimationFrame(tick);
     };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
     resize();
-    draw(performance.now());
-    const ro = new ResizeObserver(() => { resize(); draw(performance.now()); });
+    kick();
+    const ro = new ResizeObserver(() => { resize(); kick(); });
     ro.observe(el);
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
-    io.observe(el);
-    if (!reduce) raf = requestAnimationFrame(loop);
 
     const onMove = (ev: PointerEvent) => {
+      if (ev.pointerType === "touch") return; // no telemóvel não deforma ao fazer scroll
       const rect = el.getBoundingClientRect();
       const sx = ev.clientX - rect.left, sy = ev.clientY - rect.top;
-      const l = toLocal(sx, sy);
-      target = l;
-      if (!pointer) pointer = { ...l, strength: 0 };
-      const hv = height(scene, l.x, l.y, reduce ? 0 : (performance.now() - t0) / 1000, null);
-      setReadout({ x: sx, y: sy, m: hv > 0 ? Math.round((hv / sceneMax) * scene.peakM) : -1 });
-      if (reduce) draw(performance.now());
+      target = { x: sx, y: sy };
+      if (!pointer) pointer = { x: sx, y: sy, strength: 0 };
+      const m = sample(sx, sy);
+      setReadout(Number.isNaN(m) ? null : { x: sx, y: sy, m: m > COAST ? Math.round(m * calib) : Math.round(m) });
+      kick();
     };
-    const onLeave = () => { target = null; setReadout(null); };
+    const onLeave = () => { target = null; setReadout(null); kick(); };
     const host = el.parentElement!;
     host.addEventListener("pointermove", onMove);
     host.addEventListener("pointerleave", onLeave);
@@ -226,11 +220,10 @@ export function TerrainHero({ locale = "pt" }: { locale?: "pt" | "en" }) {
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
-      io.disconnect();
       host.removeEventListener("pointermove", onMove);
       host.removeEventListener("pointerleave", onLeave);
     };
-  }, [scene]);
+  }, [scene, relief]);
 
   return (
     <>
@@ -241,7 +234,11 @@ export function TerrainHero({ locale = "pt" }: { locale?: "pt" | "en" }) {
           className="pointer-events-none absolute z-10 hidden -translate-y-full translate-x-3 rounded bg-white/90 px-2 py-1 font-mono text-xs text-ink shadow-sm ring-1 ring-line md:block"
           style={{ left: readout.x, top: readout.y - 6 }}
         >
-          {readout.m >= 0 ? `${num(Math.min(readout.m, scene?.peakM ?? readout.m))} m` : en ? "sea" : "mar"}
+          {readout.m > 0
+            ? `${num(Math.min(readout.m, scene?.peakM ?? readout.m))} m`
+            : readout.m < -5
+              ? `${num(-readout.m)} m ${en ? "deep" : "de profundidade"}`
+              : en ? "sea level" : "nível do mar"}
         </div>
       )}
       {scene && (
@@ -249,8 +246,8 @@ export function TerrainHero({ locale = "pt" }: { locale?: "pt" | "en" }) {
           {scene.name}, {en ? scene.coords.replace(/ O$/, " W") : scene.coords}. {en ? "Highest point" : "Ponto mais alto"}: {scene.peakName}, {num(scene.peakM)} m.
           <br />
           {en
-            ? "Approximate relief, computed right now in your browser; move the cursor to measure the altitude."
-            : "Relevo aproximado, calculado agora no seu browser; passe o cursor para medir a altitude."}
+            ? "Real relief and seabed (SRTM, ETOPO1), drawn in your browser; move the cursor to measure."
+            : "Relevo e fundo do mar reais (SRTM, ETOPO1), desenhados no seu browser; passe o cursor para medir."}
         </p>
       )}
     </>

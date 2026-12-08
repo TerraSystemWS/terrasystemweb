@@ -1,10 +1,10 @@
 // Envio de correio por SMTP (por agora a conta Google da TerraSystem).
 // Variáveis: SMTP_USER e SMTP_PASS (palavra-passe de aplicação da Google),
-// opcionais SMTP_HOST (smtp.gmail.com), SMTP_PORT (465) e CONTACT_TO (comercial@terrasystem.cv).
+// opcionais SMTP_HOST (smtp.gmail.com), SMTP_PORT (465) e CONTACT_TO (terra.systemltd@gmail.com).
 import nodemailer from "nodemailer";
 
 export const MAIL_ENABLED = !!(process.env.SMTP_USER && process.env.SMTP_PASS);
-export const CONTACT_TO = process.env.CONTACT_TO || "comercial@terrasystem.cv";
+export const CONTACT_TO = process.env.CONTACT_TO || "terra.systemltd@gmail.com";
 
 let transport: ReturnType<typeof nodemailer.createTransport> | null = null;
 

@@ -6,7 +6,7 @@ updated: 2026-12-08
 
 ## Quem trata os dados
 
-**TerraSystem — Soluções Informáticas, Sociedade Unipessoal, Lda**, NIF 282670009, com sede em Fazenda, Rua Caixa Económica, Praia, Cabo Verde. Para qualquer questão sobre os seus dados escreva para [comercial@terrasystem.cv](mailto:comercial@terrasystem.cv).
+**TerraSystem — Soluções Informáticas, Sociedade Unipessoal, Lda**, NIF 282670009, com sede em Fazenda, Rua Caixa Económica, Praia, Cabo Verde. Para qualquer questão sobre os seus dados escreva para [terra.systemltd@gmail.com](mailto:terra.systemltd@gmail.com).
 
 Tratamos dados pessoais de acordo com a Lei n.º 133/V/2001, de 22 de janeiro, alterada pela Lei n.º 41/VIII/2013, de 17 de setembro (regime jurídico geral de proteção de dados pessoais), sob a fiscalização da Comissão Nacional de Proteção de Dados (CNPD).
 
@@ -59,7 +59,7 @@ Este site **não usa cookies de publicidade nem de estatística**. Por isso não
 
 ## Os seus direitos
 
-Pode, a qualquer momento, pedir acesso aos seus dados, a sua correção ou eliminação, opor-se ao tratamento baseado em interesse legítimo ou pedir uma cópia dos dados que nos forneceu. Escreva para [comercial@terrasystem.cv](mailto:comercial@terrasystem.cv); respondemos no prazo de 30 dias.
+Pode, a qualquer momento, pedir acesso aos seus dados, a sua correção ou eliminação, opor-se ao tratamento baseado em interesse legítimo ou pedir uma cópia dos dados que nos forneceu. Escreva para [terra.systemltd@gmail.com](mailto:terra.systemltd@gmail.com); respondemos no prazo de 30 dias.
 
 Se entender que os seus dados não foram tratados corretamente, pode apresentar queixa à **Comissão Nacional de Proteção de Dados (CNPD)**.
 

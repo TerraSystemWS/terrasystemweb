@@ -72,7 +72,7 @@ export function AboutPage({ locale }: { locale: Locale }) {
         <h2 className="font-display text-3xl font-semibold">{s.data}</h2>
         <dl className="grid grid-cols-[9rem_1fr] gap-x-6 gap-y-3 text-[0.975rem]">
           {s.rows.map(([k, v]) => [<dt key={k} className="text-ink-mute">{k}</dt>, <dd key={`${k}-v`}>{v}</dd>])}
-          <dt className="text-ink-mute">{s.mail}</dt><dd><a href="mailto:comercial@terrasystem.cv" className="text-brand hover:underline">comercial@terrasystem.cv</a></dd>
+          <dt className="text-ink-mute">{s.mail}</dt><dd><a href="mailto:terra.systemltd@gmail.com" className="text-brand hover:underline">terra.systemltd@gmail.com</a></dd>
         </dl>
       </section>
 

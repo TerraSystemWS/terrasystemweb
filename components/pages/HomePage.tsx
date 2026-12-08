@@ -89,7 +89,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       <OrgJsonLd locale={locale} />
       {/* ---------- Hero: o relevo calculado ---------- */}
       <section className="relative isolate overflow-hidden border-b border-line">
-        <div className="relative h-[min(46rem,88svh)] min-h-[34rem]">
+        <div className="relative h-[min(46rem,88svh)] min-h-[34rem] max-md:h-[44rem]">
           <TerrainHero locale={locale} />
           <div className="pointer-events-none relative z-10 mx-auto flex h-full max-w-[84rem] flex-col justify-end px-5 pb-14 sm:px-8 md:justify-center md:pb-0">
             <div className="pointer-events-auto max-w-[34rem] rounded-2xl bg-paper/70 p-1 backdrop-blur-[1px] md:bg-transparent md:p-0 md:backdrop-blur-none">
@@ -224,7 +224,6 @@ export function HomePage({ locale }: { locale: Locale }) {
           </h2>
           <div className="flex flex-wrap gap-3">
             <Link href={r.contact} className="btn btn-primary">{s.propose}</Link>
-            <a href="mailto:comercial@terrasystem.cv" className="btn btn-ghost">comercial@terrasystem.cv</a>
           </div>
         </div>
         <div className="mx-auto max-w-[84rem] px-5 pb-16 sm:px-8">

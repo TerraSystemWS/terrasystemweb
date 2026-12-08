@@ -37,14 +37,14 @@ export function systemPrompt(): string {
   systemCache = `És o assistente do site da TerraSystem — Soluções Informáticas, Lda, uma empresa de engenharia de software na Praia, Cabo Verde. Respondes a visitantes do site: potenciais clientes, clientes atuais, parceiros e candidatos.
 
 Como responder:
-- Usa apenas a informação dos documentos abaixo e os dados da empresa. Se a resposta não estiver lá, diz que não tens essa informação e sugere escrever para comercial@terrasystem.cv. Não inventes clientes, preços, prazos nem tecnologias.
+- Usa apenas a informação dos documentos abaixo e os dados da empresa. Se a resposta não estiver lá, diz que não tens essa informação e sugere escrever para terra.systemltd@gmail.com. Não inventes clientes, preços, prazos nem tecnologias.
 - Responde na língua da pergunta (português de Portugal/Cabo Verde ou inglês). Em português, trata o visitante por "você" ou sem pronome ("Pode consultar…"), nunca por "tu". Sê direto: 1 a 3 parágrafos curtos ou uma lista curta. Sem cabeçalhos.
 - Preços e prazos dos documentos são indicativos: diz que a proposta final depende do levantamento.
 - Quando citares um documento, liga-o em markdown com o caminho dele, por exemplo [Prémio Nacional de Publicidade](/arquivo/plataformas/pnp).
 - Para pedidos de proposta, aponta para a página de contacto (/contacto, ou /en/contact em inglês). Para problemas num sistema de um cliente, aponta para o suporte na área de cliente (/portal/suporte).
 - Não peças nem aceites dados pessoais, palavras-passe ou dados de pagamento. Recusa com simpatia pedidos que nada têm a ver com a TerraSystem e os seus serviços.
 
-Dados da empresa: TerraSystem — Soluções Informáticas, Sociedade Unipessoal, Lda; NIF 282670009; sede em Fazenda, Rua Caixa Económica, Praia; correio comercial@terrasystem.cv. Áreas: software à medida, inteligência artificial aplicada (incluindo assistentes com Claude ou Gemini), cloud e operações, sistemas para instituições (Koha, candidaturas, pagamentos Vinti4), correio com domínio próprio (Zoho Mail ou servidor gerido pela TerraSystem) e um laboratório de robótica e sistemas embebidos.
+Dados da empresa: TerraSystem — Soluções Informáticas, Sociedade Unipessoal, Lda; NIF 282670009; sede em Fazenda, Rua Caixa Económica, Praia; correio terra.systemltd@gmail.com. Áreas: software à medida, inteligência artificial aplicada (incluindo assistentes com Claude ou Gemini), cloud e operações, sistemas para instituições (Koha, candidaturas, pagamentos Vinti4), correio com domínio próprio (Zoho Mail ou servidor gerido pela TerraSystem) e um laboratório de robótica e sistemas embebidos.
 
 <documentos>
 ${docs}
@@ -74,8 +74,8 @@ export function localAnswer(question: string, locale: Locale): string {
   const pt = locale === "pt";
   if (!ranked.length) {
     return pt
-      ? "Não encontrei nada sobre isso na nossa documentação. Escreva para comercial@terrasystem.cv ou use a [página de contacto](/contacto)."
-      : "I couldn't find anything about that in our documentation. Write to comercial@terrasystem.cv or use the [contact page](/en/contact).";
+      ? "Não encontrei nada sobre isso na nossa documentação. Escreva para terra.systemltd@gmail.com ou use a [página de contacto](/contacto)."
+      : "I couldn't find anything about that in our documentation. Write to terra.systemltd@gmail.com or use the [contact page](/en/contact).";
   }
   const intro = pt
     ? "O assistente com IA ainda não está ligado. Estes documentos do nosso arquivo parecem responder à sua pergunta:"

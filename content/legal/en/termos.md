@@ -8,7 +8,7 @@ updated: 2026-12-08
 
 ## Who we are
 
-This site belongs to **TerraSystem — Soluções Informáticas, Sociedade Unipessoal, Lda**, tax ID 282670009, registered office at Fazenda, Rua Caixa Económica, Praia, Cabo Verde ([comercial@terrasystem.cv](mailto:comercial@terrasystem.cv)). By using the site you accept these terms.
+This site belongs to **TerraSystem — Soluções Informáticas, Sociedade Unipessoal, Lda**, tax ID 282670009, registered office at Fazenda, Rua Caixa Económica, Praia, Cabo Verde ([terra.systemltd@gmail.com](mailto:terra.systemltd@gmail.com)). By using the site you accept these terms.
 
 ## Information on the site
 

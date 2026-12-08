@@ -71,7 +71,7 @@ export function ContactPage({ locale }: { locale: Locale }) {
             <dl className="mt-12 space-y-6">
               <div>
                 <dt className="text-sm text-ink-mute">{s.mail}</dt>
-                <dd className="mt-1 text-lg"><a href="mailto:comercial@terrasystem.cv" className="text-brand hover:underline">comercial@terrasystem.cv</a></dd>
+                <dd className="mt-1 text-lg"><a href="mailto:terra.systemltd@gmail.com" className="text-brand hover:underline">terra.systemltd@gmail.com</a></dd>
               </div>
               <div>
                 <dt className="text-sm text-ink-mute">{s.address}</dt>

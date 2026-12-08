@@ -65,13 +65,6 @@ export function SiteFooter({ locale = "pt" }: { locale?: Locale }) {
             <p className="mt-6 max-w-sm leading-relaxed">
               {f.blurb}
             </p>
-            <a
-              href="mailto:comercial@terrasystem.cv"
-              className="mt-7 inline-flex items-center gap-2 rounded-full border border-night-line px-4 py-2 text-sm text-white transition-colors hover:border-sky"
-            >
-              <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>
-              comercial@terrasystem.cv
-            </a>
           </div>
 
           {groups.map((g) => (

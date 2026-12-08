@@ -53,7 +53,7 @@ export default async function Suporte({ searchParams }: Props) {
               ))}
             </tbody>
           </table>
-          <p className="mt-4 text-sm text-ink-mute">Para uma falha crítica fora de horas, envie o pedido aqui e escreva também para comercial@terrasystem.cv.</p>
+          <p className="mt-4 text-sm text-ink-mute">Para uma falha crítica fora de horas, envie o pedido aqui e escreva também para terra.systemltd@gmail.com.</p>
         </section>
       </div>
 

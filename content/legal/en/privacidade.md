@@ -8,7 +8,7 @@ updated: 2026-12-08
 
 ## Who processes the data
 
-**TerraSystem — Soluções Informáticas, Sociedade Unipessoal, Lda**, tax ID 282670009, registered office at Fazenda, Rua Caixa Económica, Praia, Cabo Verde. For any question about your data, write to [comercial@terrasystem.cv](mailto:comercial@terrasystem.cv).
+**TerraSystem — Soluções Informáticas, Sociedade Unipessoal, Lda**, tax ID 282670009, registered office at Fazenda, Rua Caixa Económica, Praia, Cabo Verde. For any question about your data, write to [terra.systemltd@gmail.com](mailto:terra.systemltd@gmail.com).
 
 We process personal data under Cabo Verde's general data protection law, Law no. 133/V/2001 of 22 January as amended by Law no. 41/VIII/2013 of 17 September, supervised by the National Data Protection Commission (CNPD).
 
@@ -61,7 +61,7 @@ This site **does not use advertising or analytics cookies**, which is why it doe
 
 ## Your rights
 
-You may at any time ask for access to your data, its correction or erasure, object to processing based on legitimate interest, or ask for a copy of the data you gave us. Write to [comercial@terrasystem.cv](mailto:comercial@terrasystem.cv); we reply within 30 days.
+You may at any time ask for access to your data, its correction or erasure, object to processing based on legitimate interest, or ask for a copy of the data you gave us. Write to [terra.systemltd@gmail.com](mailto:terra.systemltd@gmail.com); we reply within 30 days.
 
 If you believe your data was not handled correctly, you may lodge a complaint with the **National Data Protection Commission (CNPD)**.
 

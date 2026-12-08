@@ -10,7 +10,7 @@ export function OrgJsonLd({ locale }: { locale: Locale }) {
     legalName: "TerraSystem — Soluções Informáticas, Sociedade Unipessoal, Lda",
     url: SITE_URL,
     logo: `${SITE_URL}/logo.png`,
-    email: "comercial@terrasystem.cv",
+    email: "terra.systemltd@gmail.com",
     taxID: "282670009",
     description:
       locale === "pt"

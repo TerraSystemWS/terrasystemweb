@@ -22,7 +22,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
           </div>
           <p className="mt-10 text-sm text-ink-mute">
             Não tem acesso ou esqueceu a palavra-passe? Escreva para{" "}
-            <a href="mailto:comercial@terrasystem.cv" className="text-brand hover:underline">comercial@terrasystem.cv</a>.
+            <a href="mailto:terra.systemltd@gmail.com" className="text-brand hover:underline">terra.systemltd@gmail.com</a>.
           </p>
         </div>
         <Link href="/" className="text-sm text-ink-mute hover:text-ink">Voltar ao site</Link>

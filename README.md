@@ -39,7 +39,7 @@ Contrato completo em [docs/API.md](docs/API.md). Todo o acesso a dados está em 
 | Secções do arquivo | `SECTIONS` em `lib/arquivo.ts` |
 | Dados de demonstração | `lib/mock.ts` |
 | Cores e tipografia | `@theme` em `app/globals.css` |
-| Relevo do hero | `components/TerrainHero.tsx` |
+| Relevo do hero | `components/TerrainHero.tsx`; dados reais em `public/relief/` (gerar com `node scripts/build-relief.mjs`, fonte: Terrain Tiles da AWS — SRTM, ETOPO1, GEBCO) |
 | Textos PT/EN das páginas públicas | `components/pages/*.tsx` (objeto `t`) e `lib/i18n.ts` (rotas, menu, rodapé) |
 | Privacidade e termos | `content/legal/<pt\|en>/*.md` |
 | Página de estado | `lib/status.ts` (dados ilustrativos até ligar à monitorização) |

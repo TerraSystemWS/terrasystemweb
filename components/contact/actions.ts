@@ -41,7 +41,7 @@ export async function sendContact(_: ContactState, form: FormData): Promise<Cont
     ok: true,
     message: en ? `Message sent. We'll reply to ${data.email} within two working days.` : `Mensagem enviada. Respondemos para ${data.email} em até dois dias úteis.`,
   };
-  const failed = { ok: false, message: en ? "The message was not sent. Try again or write to comercial@terrasystem.cv." : "A mensagem não foi enviada. Tente de novo ou escreva para comercial@terrasystem.cv." };
+  const failed = { ok: false, message: en ? "The message was not sent. Try again or write to terra.systemltd@gmail.com." : "A mensagem não foi enviada. Tente de novo ou escreva para terra.systemltd@gmail.com." };
 
   // Campo escondido que só os robôs preenchem: finge sucesso e não envia nada.
   if (String(form.get("website") ?? "")) return sent;
@@ -54,7 +54,7 @@ export async function sendContact(_: ContactState, form: FormData): Promise<Cont
 
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   if (limited(ip)) {
-    return { ok: false, message: en ? "Too many messages in a row. Write to comercial@terrasystem.cv." : "Muitas mensagens seguidas. Escreva para comercial@terrasystem.cv." };
+    return { ok: false, message: en ? "Too many messages in a row. Write to terra.systemltd@gmail.com." : "Muitas mensagens seguidas. Escreva para terra.systemltd@gmail.com." };
   }
 
   try {
