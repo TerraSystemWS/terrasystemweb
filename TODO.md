@@ -5,7 +5,7 @@ Espelho do projeto "Site TerraSystem" no Todoist. Prioridade de p1 (urgente) a p
 ## Falta para pôr online
 
 - [x] Variáveis de ambiente na Vercel (login do portal, `ENABLE_EXPERIMENTAL_COREPACK`)
-- [ ] **p1** `GEMINI_API_KEY` na Vercel para o assistente (página Contacto). Mudar para o Claude: `TERRA_ASSISTANT_PROVIDER=claude` + `ANTHROPIC_API_KEY` com crédito, e redeploy.
+- [x] `GEMINI_API_KEY` na Vercel: o assistente responde com Gemini (gemini-3.8-flash, reservas 3.5-flash-lite e 3.5-flash). Para o Claude: `TERRA_ASSISTANT_PROVIDER=claude` + `ANTHROPIC_API_KEY` com crédito, e redeploy.
 - [x] Domínio terrasystem.cv ligado à Vercel
 - [x] Formulário de contacto envia email (SMTP da conta Google; `SMTP_USER` e `SMTP_PASS` na Vercel)
 - [ ] **p1** Pôr `SMTP_USER` e `SMTP_PASS` (palavra-passe de aplicação Google) na Vercel e fazer redeploy
