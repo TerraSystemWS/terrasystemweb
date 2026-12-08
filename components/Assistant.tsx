@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 
 type Turn = { role: "user" | "assistant"; content: string };
@@ -9,6 +9,7 @@ const t = {
   pt: {
     label: "A sua pergunta",
     placeholder: "Ex.: que sistemas de bibliotecas já instalaram?",
+    placeholderShort: "Escreva a sua pergunta…",
     send: "Perguntar",
     sending: "A responder…",
     you: "Você",
@@ -26,6 +27,7 @@ const t = {
   en: {
     label: "Your question",
     placeholder: "E.g. which library systems have you installed?",
+    placeholderShort: "Type your question…",
     send: "Ask",
     sending: "Answering…",
     you: "You",
@@ -80,8 +82,11 @@ function Markdown({ text }: { text: string }) {
   );
 }
 
-export function Assistant({ locale }: { locale: Locale }) {
+// "page": na página de contacto. "widget": compacto, dentro da janela do canto inferior direito.
+export function Assistant({ locale, variant = "page" }: { locale: Locale; variant?: "page" | "widget" }) {
   const s = t[locale];
+  const w = variant === "widget";
+  const id = useId();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -130,13 +135,13 @@ export function Assistant({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div className="rounded-[1.25rem] border border-line bg-white">
-      <div aria-live="polite" className="min-h-[14rem] space-y-6 p-5 md:p-8">
+    <div className={w ? "flex h-full min-h-0 flex-col bg-white" : "rounded-[1.25rem] border border-line bg-white"}>
+      <div aria-live="polite" className={w ? "min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4" : "min-h-[14rem] space-y-6 p-5 md:p-8"}>
         {turns.length === 0 ? (
           <ul className="flex flex-wrap gap-2">
             {s.suggestions.map((q) => (
               <li key={q}>
-                <button type="button" onClick={() => ask(q)} className="rounded-full bg-paper px-3.5 py-2 text-left text-sm text-ink-soft ring-1 ring-line hover:text-ink hover:ring-sky">
+                <button type="button" onClick={() => ask(q)} className={`rounded-full bg-paper text-left text-ink-soft ${w ? "px-3 py-1.5 text-[0.8125rem]" : "px-3.5 py-2 text-sm"} ring-1 ring-line hover:text-ink hover:ring-sky`}>
                   {q}
                 </button>
               </li>
@@ -146,13 +151,13 @@ export function Assistant({ locale }: { locale: Locale }) {
           turns.map((x, i) => (
             <div key={i} className={x.role === "user" ? "flex justify-end" : ""}>
               {x.role === "user" ? (
-                <p className="max-w-[85%] rounded-2xl rounded-br-md bg-brand px-4 py-2.5 text-white">
+                <p className={`max-w-[85%] rounded-2xl rounded-br-md bg-brand text-white ${w ? "px-3.5 py-2 text-[0.9375rem]" : "px-4 py-2.5"}`}>
                   <span className="sr-only">{s.you}: </span>{x.content}
                 </p>
               ) : (
                 <div className="flex gap-3">
                   <span aria-hidden className="logo-mark mt-1 size-6 shrink-0 text-brand" />
-                  <div className="min-w-0 space-y-3 leading-relaxed text-ink-soft">
+                  <div className={`min-w-0 space-y-3 leading-relaxed text-ink-soft ${w ? "text-[0.9375rem]" : ""}`}>
                     <span className="sr-only">{s.bot}: </span>
                     {x.content ? <Markdown text={x.content} /> : <p className="animate-pulse text-ink-mute">{s.sending}</p>}
                   </div>
@@ -169,14 +174,14 @@ export function Assistant({ locale }: { locale: Locale }) {
           e.preventDefault();
           ask(input);
         }}
-        className="border-t border-line p-4 md:p-5"
+        className={w ? "border-t border-line p-3" : "border-t border-line p-4 md:p-5"}
       >
-        <label htmlFor="pergunta" className="sr-only">{s.label}</label>
+        <label htmlFor={`${id}-q`} className="sr-only">{s.label}</label>
         <div className="flex items-end gap-3">
           <textarea
             ref={field}
-            id="pergunta"
-            rows={2}
+            id={`${id}-q`}
+            rows={w ? 1 : 2}
             maxLength={600}
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -186,16 +191,16 @@ export function Assistant({ locale }: { locale: Locale }) {
                 ask(input);
               }
             }}
-            placeholder={s.placeholder}
-            aria-describedby="pergunta-dica"
-            className="field h-auto min-h-[3rem] flex-1 resize-none py-2.5"
+            placeholder={w ? s.placeholderShort : s.placeholder}
+            aria-describedby={`${id}-hint`}
+            className={`field h-auto flex-1 resize-none py-2.5 ${w ? "min-h-[2.75rem]" : "min-h-[3rem]"}`}
           />
-          <button type="submit" disabled={busy || !input.trim()} className="btn btn-primary disabled:opacity-50">
+          <button type="submit" disabled={busy || !input.trim()} className={`btn btn-primary disabled:opacity-50 ${w ? "btn-sm h-[2.75rem]" : ""}`}>
             {busy ? s.sending : s.send}
           </button>
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-mute">
-          <span id="pergunta-dica">{s.hint}</span>
+          <span id={`${id}-hint`} className={w ? "sr-only" : ""}>{s.hint}</span>
           {turns.length > 0 && !busy && (
             <button type="button" onClick={() => { setTurns([]); setError(""); }} className="hover:text-ink">{s.again}</button>
           )}

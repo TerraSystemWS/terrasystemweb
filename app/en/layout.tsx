@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ChatWidget } from "@/components/ChatWidget";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 
@@ -16,6 +17,7 @@ export default function EnglishLayout({ children }: { children: React.ReactNode 
       <SiteHeader locale="en" />
       <main id="conteudo">{children}</main>
       <SiteFooter locale="en" />
+      <ChatWidget locale="en" />
     </div>
   );
 }
