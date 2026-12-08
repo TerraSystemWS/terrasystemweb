@@ -1,4 +1,4 @@
-import type { InvoiceStatus, ProjectStatus } from "./types";
+import type { DocumentKind, InvoiceStatus, ProjectStatus, TicketPriority, TicketStatus } from "./types";
 
 // Escudo cabo-verdiano no formato local: 25 000$00
 export function escudos(value: number): string {
@@ -60,3 +60,33 @@ export function daysUntil(iso: string, now = new Date()): number {
   const ms = new Date(iso + (iso.length === 10 ? "T23:59:59" : "")).getTime() - now.getTime();
   return Math.ceil(ms / 86_400_000);
 }
+
+export const ticketStatus: Record<TicketStatus, { label: string; tone: Tone }> = {
+  ABERTO: { label: "Aberto", tone: "warn" },
+  EM_ANALISE: { label: "Em análise", tone: "brand" },
+  AGUARDA_CLIENTE: { label: "Aguarda a sua resposta", tone: "warn" },
+  RESOLVIDO: { label: "Resolvido", tone: "ok" },
+};
+
+// Tempos do contrato de manutenção (arquivo: engenharia/sla).
+export const ticketPriority: Record<TicketPriority, { label: string; response: string; resolution: string }> = {
+  CRITICA: { label: "Crítica", response: "até 4 h", resolution: "até 8 h" },
+  ALTA: { label: "Alta", response: "até 24 h", resolution: "até 2 dias úteis" },
+  MEDIA: { label: "Média", response: "até 3 dias úteis", resolution: "até 5 dias úteis" },
+  BAIXA: { label: "Baixa", response: "próxima manutenção", resolution: "até 15 dias úteis" },
+};
+
+export const documentKind: Record<DocumentKind, string> = {
+  contrato: "Contrato",
+  proposta: "Proposta",
+  ata: "Ata",
+  relatorio: "Relatório",
+  manual: "Manual",
+  tecnico: "Documento técnico",
+};
+
+export function fileSize(kb: number): string {
+  return kb >= 1024 ? `${(kb / 1024).toFixed(1).replace(".", ",")} MB` : `${kb} KB`;
+}
+
+export const isOpen = (s: TicketStatus) => s !== "RESOLVIDO";

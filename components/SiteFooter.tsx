@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { chrome, routes, type Locale } from "@/lib/i18n";
 
 // Faixa de isolinhas no topo do rodapé: o mesmo vocabulário do hero, em estático.
 function contourPaths(): { d: string; index: boolean }[] {
@@ -18,29 +19,32 @@ function contourPaths(): { d: string; index: boolean }[] {
   });
 }
 
-const groups = [
-  {
-    title: "Empresa",
-    links: [
-      { href: "/#servicos", label: "Serviços" },
-      { href: "/laboratorio", label: "Laboratório" },
-      { href: "/sobre", label: "Sobre" },
-      { href: "/contacto", label: "Contacto" },
-    ],
-  },
-  {
-    title: "Clientes",
-    links: [
-      { href: "/portal", label: "Área de cliente" },
-      { href: "/portal/faturas", label: "Pagar uma fatura" },
-      { href: "mailto:comercial@terrasystem.cv?subject=Pedido%20de%20suporte", label: "Pedir suporte" },
-    ],
-  },
-] as const;
-
 const infra = ["AWS", "Google Cloud", "Vercel", "Cloudflare", "Docker"];
 
-export function SiteFooter() {
+export function SiteFooter({ locale = "pt" }: { locale?: Locale }) {
+  const t = chrome[locale];
+  const f = t.footer;
+  const r = routes[locale];
+  const groups = [
+    {
+      title: f.company,
+      links: [
+        { href: r.services, label: t.nav.services },
+        { href: r.lab, label: t.nav.lab },
+        { href: r.about, label: t.nav.about },
+        { href: r.contact, label: t.nav.contact },
+      ],
+    },
+    {
+      title: f.clients,
+      links: [
+        { href: "/portal", label: t.clientArea },
+        { href: "/portal/faturas", label: f.payInvoice },
+        { href: "/portal/suporte", label: f.support },
+        { href: r.status, label: f.status },
+      ],
+    },
+  ];
   return (
     <footer className="relative overflow-hidden bg-night text-mist">
       <svg aria-hidden viewBox="0 0 1600 170" preserveAspectRatio="none" className="block h-28 w-full md:h-40">
@@ -59,7 +63,7 @@ export function SiteFooter() {
               <span className="font-display text-2xl font-semibold tracking-[-0.03em] text-white">TerraSystem</span>
             </div>
             <p className="mt-6 max-w-sm leading-relaxed">
-              Software, inteligência artificial e infraestrutura para instituições e empresas de Cabo Verde.
+              {f.blurb}
             </p>
             <a
               href="mailto:comercial@terrasystem.cv"
@@ -76,11 +80,7 @@ export function SiteFooter() {
               <ul className="mt-4 space-y-2.5">
                 {g.links.map((l) => (
                   <li key={l.href}>
-                    {l.href.startsWith("mailto:") ? (
-                      <a href={l.href} className="hover:text-white">{l.label}</a>
-                    ) : (
-                      <Link href={l.href as never} className="hover:text-white">{l.label}</Link>
-                    )}
+                    <Link href={l.href as never} className="hover:text-white">{l.label}</Link>
                   </li>
                 ))}
               </ul>
@@ -88,7 +88,7 @@ export function SiteFooter() {
           ))}
 
           <div className="text-sm">
-            <h2 className="font-sans text-sm font-medium text-white">Infraestrutura</h2>
+            <h2 className="font-sans text-sm font-medium text-white">{f.infra}</h2>
             <ul className="mt-4 flex flex-wrap gap-2">
               {infra.map((i) => (
                 <li key={i} className="rounded-full border border-night-line px-2.5 py-1 text-xs">{i}</li>
@@ -103,9 +103,11 @@ export function SiteFooter() {
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-night-line pt-6 text-xs text-sky">
-          <p>© {new Date().getFullYear()} TerraSystem — Soluções Informáticas, Lda. NIF 282670009.</p>
-          <p className="flex items-center gap-4">
-            <span>Praia, 14°55′ N 23°31′ O</span>
+          <p>© {new Date().getFullYear()} {f.legal}</p>
+          <p className="flex flex-wrap items-center gap-4">
+            <Link href={r.privacy} className="hover:text-white">{f.privacy}</Link>
+            <Link href={r.terms} className="hover:text-white">{f.terms}</Link>
+            <span>Praia, 14°55′ N 23°31′ {locale === "pt" ? "O" : "W"}</span>
             {/* Porta discreta para o arquivo técnico: só quem sabe procura aqui (ou usa ⌘K). */}
             <Link href="/arquivo" className="text-night-line transition-colors hover:text-sky" title="Arquivo técnico">
               arquivo

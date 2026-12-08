@@ -4,9 +4,9 @@ import { SiteHeader } from "@/components/SiteHeader";
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader locale="pt" />
       <main id="conteudo">{children}</main>
-      <SiteFooter />
+      <SiteFooter locale="pt" />
     </>
   );
 }

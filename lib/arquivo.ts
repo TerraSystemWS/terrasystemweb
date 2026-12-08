@@ -158,3 +158,8 @@ export function neighbours(slug: string): { prev?: DocMeta; next?: DocMeta } {
   const i = docs.findIndex((d) => d.slug === slug);
   return { prev: docs[i - 1], next: docs[i + 1] };
 }
+
+// Texto integral de todos os documentos, para o assistente "Pergunte".
+export function corpus(): { slug: string; title: string; summary: string; body: string }[] {
+  return listDocs().map((d) => ({ slug: d.slug, title: d.title, summary: d.summary, body: readFile(d.slug)!.body.trim() }));
+}

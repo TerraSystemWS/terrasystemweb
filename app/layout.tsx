@@ -13,7 +13,8 @@ export const metadata: Metadata = {
   title: { default: "TerraSystem — Engenharia de software em Cabo Verde", template: "%s · TerraSystem" },
   description:
     "Software à medida, inteligência artificial aplicada e infraestrutura cloud para instituições e empresas de Cabo Verde.",
-  openGraph: { locale: "pt_PT", siteName: "TerraSystem", type: "website" },
+  openGraph: { locale: "pt_PT", alternateLocale: ["en_US"], siteName: "TerraSystem", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#f5f7fa" };
@@ -24,6 +25,10 @@ const pages: PaletteEntry[] = [
   { href: "/laboratorio", title: "Laboratório", section: "Site" },
   { href: "/sobre", title: "Sobre a TerraSystem", section: "Site" },
   { href: "/contacto", title: "Contacto", section: "Site" },
+  { href: "/pergunte", title: "Pergunte à TerraSystem", section: "Site", summary: "Assistente com Claude" },
+  { href: "/estado", title: "Estado dos sistemas", section: "Site" },
+  { href: "/portal/suporte", title: "Pedir suporte", section: "Site", summary: "Área de cliente" },
+  { href: "/en", title: "English version", section: "Site" },
   { href: "/portal", title: "Área de cliente", section: "Site", summary: "Estado dos projetos e faturas" },
   { href: "/arquivo", title: "Arquivo técnico", section: "Arquivo", summary: "Portfólio em formato de documentação" },
 ];

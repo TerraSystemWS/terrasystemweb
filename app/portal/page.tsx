@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { DueText, MilestoneBar, ProjectPill, nextMilestone } from "@/components/portal";
-import { checkoutHref, getInvoices, getProjects, getSession } from "@/lib/api";
-import { date, dateTime, escudos, isPayable } from "@/lib/format";
+import { DueText, MilestoneBar, ProjectPill, TicketPill, nextMilestone } from "@/components/portal";
+import { checkoutHref, getInvoices, getProjects, getSession, getTickets } from "@/lib/api";
+import { date, dateTime, escudos, isOpen, isPayable } from "@/lib/format";
 
 export const metadata = { title: "Resumo" };
 
 export default async function PortalHome() {
-  const [session, projects, invoices] = await Promise.all([getSession(), getProjects(), getInvoices()]);
+  const [session, projects, invoices, tickets] = await Promise.all([getSession(), getProjects(), getInvoices(), getTickets()]);
+  const openTickets = tickets.filter((t) => isOpen(t.status));
   const payable = invoices.filter((i) => isPayable(i.status)).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
   const total = payable.reduce((s, i) => s + i.amount, 0);
   const updates = projects
@@ -77,6 +78,28 @@ export default async function PortalHome() {
           })}
         </ul>
       </section>
+
+      {openTickets.length > 0 && (
+        <section aria-labelledby="suporte">
+          <div className="flex items-baseline justify-between">
+            <h2 id="suporte" className="font-display text-2xl font-semibold">Pedidos de suporte em aberto</h2>
+            <Link href="/portal/suporte#novo" className="text-sm text-brand hover:underline">Novo pedido</Link>
+          </div>
+          <ul className="mt-5 divide-y divide-line rounded-2xl border border-line bg-white">
+            {openTickets.map((t) => (
+              <li key={t.id}>
+                <Link href={`/portal/suporte/${t.id}`} className="flex flex-wrap items-center justify-between gap-4 p-5 hover:bg-paper/50">
+                  <span className="min-w-0">
+                    <span className="block font-medium">{t.subject}</span>
+                    <span className="text-sm text-ink-mute">{t.number}, atualizado a {dateTime(t.updatedAt)}</span>
+                  </span>
+                  <TicketPill status={t.status} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="novidades">
         <h2 id="novidades" className="font-display text-2xl font-semibold">Últimas novidades</h2>

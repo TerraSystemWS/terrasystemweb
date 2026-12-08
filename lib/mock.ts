@@ -1,7 +1,7 @@
 // Dados estáticos usados enquanto o módulo `terra` do core-api não existe
 // (TERRA_API_URL vazio). Projetos e faturas de exemplo — não são clientes reais.
 // O acesso é controlado por lib/local-auth.ts (credenciais em variáveis de ambiente).
-import type { Invoice, Project, Session } from "./types";
+import type { ClientDocument, Invoice, Project, Session, Ticket } from "./types";
 
 export const mockSession: Session = {
   userId: "1001",
@@ -178,4 +178,86 @@ export const mockInvoices: Invoice[] = [
     paidAt: "2026-07-03",
     lines: [{ description: "Aplicação móvel Android", quantity: 1, unitAmount: 50000 }],
   },
+];
+
+export const mockTickets: Ticket[] = [
+  {
+    id: "sup-0147",
+    number: "SUP-0147",
+    projectId: "manutencao-sla",
+    subject: "Relatórios em PDF demoram mais de um minuto a gerar",
+    status: "EM_ANALISE",
+    priority: "MEDIA",
+    createdAt: "2026-12-04T09:12:00Z",
+    updatedAt: "2026-12-05T11:30:00Z",
+    firstResponseAt: "2026-12-04T13:40:00Z",
+    messages: [
+      { date: "2026-12-04T09:12:00Z", author: "Cliente", from: "cliente", text: "Desde segunda-feira o relatório mensal de inscrições leva mais de um minuto a gerar e às vezes dá erro." },
+      { date: "2026-12-04T13:40:00Z", author: "Ailton Duarte", from: "terrasystem", text: "Recebido. Confirmámos o atraso: a consulta do relatório passou a ler a tabela inteira depois da importação de 2025. Estamos a acrescentar um índice e a testar no ambiente de testes." },
+      { date: "2026-12-05T11:30:00Z", author: "Ailton Duarte", from: "terrasystem", text: "Índice criado em testes: o relatório gera em 3 segundos. Aplicamos em produção na janela de manutenção de terça, às 22:00." },
+    ],
+  },
+  {
+    id: "sup-0145",
+    number: "SUP-0145",
+    projectId: "portal-institucional",
+    subject: "Acrescentar o departamento de Recursos Humanos às permissões",
+    status: "AGUARDA_CLIENTE",
+    priority: "BAIXA",
+    createdAt: "2026-12-01T15:02:00Z",
+    updatedAt: "2026-12-02T10:15:00Z",
+    firstResponseAt: "2026-12-02T10:15:00Z",
+    messages: [
+      { date: "2026-12-01T15:02:00Z", author: "Cliente", from: "cliente", text: "Precisamos que os RH publiquem concursos de recrutamento no portal." },
+      { date: "2026-12-02T10:15:00Z", author: "Ailton Duarte", from: "terrasystem", text: "Podemos incluir já no marco do painel de gestão. Indiquem, por favor, os nomes e correios das duas pessoas que vão publicar." },
+    ],
+  },
+  {
+    id: "sup-0139",
+    number: "SUP-0139",
+    projectId: "manutencao-sla",
+    subject: "Site em baixo",
+    status: "RESOLVIDO",
+    priority: "CRITICA",
+    createdAt: "2026-11-18T07:41:00Z",
+    updatedAt: "2026-11-18T08:35:00Z",
+    firstResponseAt: "2026-11-18T07:52:00Z",
+    resolvedAt: "2026-11-18T08:35:00Z",
+    messages: [
+      { date: "2026-11-18T07:41:00Z", author: "Cliente", from: "cliente", text: "O site não abre desde as 7:30." },
+      { date: "2026-11-18T07:52:00Z", author: "Ailton Duarte", from: "terrasystem", text: "A monitorização também alertou. O disco do servidor encheu com registos antigos. Estamos a limpar." },
+      { date: "2026-11-18T08:35:00Z", author: "Ailton Duarte", from: "terrasystem", text: "Resolvido. Ativámos a rotação automática dos registos e um alerta aos 80% de disco para não se repetir. Indisponibilidade total: 54 minutos." },
+    ],
+  },
+  {
+    id: "sup-0121",
+    number: "SUP-0121",
+    projectId: "app-inscricoes",
+    subject: "Notificações não chegam em alguns telemóveis Samsung",
+    status: "RESOLVIDO",
+    priority: "ALTA",
+    createdAt: "2026-07-10T10:00:00Z",
+    updatedAt: "2026-07-11T16:20:00Z",
+    firstResponseAt: "2026-07-10T12:30:00Z",
+    resolvedAt: "2026-07-11T16:20:00Z",
+    messages: [
+      { date: "2026-07-10T10:00:00Z", author: "Cliente", from: "cliente", text: "Alguns participantes dizem que não recebem a notificação de confirmação." },
+      { date: "2026-07-11T16:20:00Z", author: "Ailton Duarte", from: "terrasystem", text: "A poupança de bateria da Samsung bloqueava as notificações. A versão 1.0.3 pede a exceção no primeiro arranque; já está na Play Store." },
+    ],
+  },
+];
+
+export const mockDocuments: ClientDocument[] = [
+  { id: "doc-sas11-proposta", projectId: "portal-institucional", title: "Proposta comercial SAS11", kind: "proposta", date: "2026-09-12", format: "PDF", sizeKb: 412, signed: true },
+  { id: "doc-sas11-contrato", projectId: "portal-institucional", title: "Contrato de prestação de serviços", kind: "contrato", date: "2026-09-18", format: "PDF", sizeKb: 286, signed: true },
+  { id: "doc-sas11-ata-arranque", projectId: "portal-institucional", title: "Ata da reunião de arranque", kind: "ata", date: "2026-09-19", format: "PDF", sizeKb: 98 },
+  { id: "doc-sas11-maquetas", projectId: "portal-institucional", title: "Guia de estilo e maquetas", kind: "tecnico", date: "2026-10-17", format: "PDF", sizeKb: 8_420 },
+  { id: "doc-sas11-ata-frontend", projectId: "portal-institucional", title: "Ata de entrega do frontend público", kind: "ata", date: "2026-12-02", format: "PDF", sizeKb: 112 },
+  { id: "doc-sas08-contrato", projectId: "manutencao-sla", title: "Contrato de manutenção e suporte", kind: "contrato", date: "2025-12-20", format: "PDF", sizeKb: 301, signed: true },
+  { id: "doc-sas08-rel-nov", projectId: "manutencao-sla", title: "Relatório mensal — novembro 2026", kind: "relatorio", date: "2026-12-01", format: "PDF", sizeKb: 640 },
+  { id: "doc-sas08-rel-out", projectId: "manutencao-sla", title: "Relatório mensal — outubro 2026", kind: "relatorio", date: "2026-11-02", format: "PDF", sizeKb: 615 },
+  { id: "doc-sas08-recuperacao", projectId: "manutencao-sla", title: "Relatório do teste de recuperação — 3.º trimestre", kind: "relatorio", date: "2026-09-14", format: "PDF", sizeKb: 233 },
+  { id: "doc-sas06-manual", projectId: "app-inscricoes", title: "Manual de utilização da app", kind: "manual", date: "2026-06-24", format: "PDF", sizeKb: 2_150 },
+  { id: "doc-sas06-entrega", projectId: "app-inscricoes", title: "Auto de entrega e aceitação", kind: "ata", date: "2026-06-24", format: "PDF", sizeKb: 87, signed: true },
+  { id: "doc-sas06-credenciais", projectId: "app-inscricoes", title: "Inventário de contas e credenciais (sem palavras-passe)", kind: "tecnico", date: "2026-06-24", format: "XLSX", sizeKb: 24 },
 ];

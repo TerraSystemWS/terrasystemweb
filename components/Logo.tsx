@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-export function Logo({ suffix, href = "/" }: { suffix?: string; href?: "/" | "/arquivo" | "/portal" }) {
+export function Logo({ suffix, href = "/" }: { suffix?: string; href?: "/" | "/en" | "/arquivo" | "/portal" }) {
   return (
-    <Link href={href} className="group flex items-center gap-2.5 text-ink" aria-label="TerraSystem, página inicial">
+    <Link href={href} className="group flex items-center gap-2.5 text-ink" aria-label="TerraSystem">
       <span className="logo-mark size-8 text-brand" aria-hidden />
       <span className="font-display text-[1.2rem] font-semibold tracking-[-0.03em]">TerraSystem</span>
       {suffix && <span className="border-l border-line pl-2.5 text-[0.95rem] text-ink-mute">{suffix}</span>}

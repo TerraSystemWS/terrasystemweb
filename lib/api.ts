@@ -10,8 +10,8 @@
 // "sem dados" e registada no servidor.
 import { cookies } from "next/headers";
 import { verifyToken } from "./local-auth";
-import { mockInvoices, mockProjects, mockSession } from "./mock";
-import type { Invoice, Project, Session } from "./types";
+import { mockDocuments, mockInvoices, mockProjects, mockSession, mockTickets } from "./mock";
+import type { ClientDocument, Invoice, Project, Session, Ticket } from "./types";
 
 export const API_URL = process.env.TERRA_API_URL?.replace(/\/$/, "") || "";
 export const USING_MOCK = API_URL === "";
@@ -83,4 +83,29 @@ export function checkoutHref(invoice: Pick<Invoice, "id">): string {
   return USING_MOCK
     ? `/portal/faturas/${invoice.id}/pagar`
     : `${API_URL}/api/pagu/invoices/${invoice.id}/checkout`;
+}
+
+// ---------- Suporte ----------
+export async function getTickets(): Promise<Ticket[]> {
+  if (USING_MOCK) return [...mockTickets].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  return backend<Ticket[]>("/api/terra/tickets", []);
+}
+
+export async function getTicket(id: string): Promise<Ticket | null> {
+  if (USING_MOCK) return mockTickets.find((t) => t.id === id) ?? null;
+  return backend<Ticket | null>(`/api/terra/tickets/${encodeURIComponent(id)}`, null);
+}
+
+// ---------- Documentos ----------
+export async function getDocuments(): Promise<ClientDocument[]> {
+  if (USING_MOCK) return [...mockDocuments].sort((a, b) => b.date.localeCompare(a.date));
+  return backend<ClientDocument[]>("/api/terra/documents", []);
+}
+
+// Com backend: o core-api devolve o ficheiro (ou um link temporário do S3/R2).
+// Sem backend: uma rota local devolve um ficheiro de texto de exemplo.
+export function documentHref(doc: Pick<ClientDocument, "id">): string {
+  return USING_MOCK
+    ? `/portal/documentos/${doc.id}/descarregar`
+    : `${API_URL}/api/terra/documents/${encodeURIComponent(doc.id)}/download`;
 }

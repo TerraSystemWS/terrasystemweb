@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/Logo";
-import { getInvoices, getSession, USING_MOCK } from "@/lib/api";
+import { getInvoices, getSession, getTickets, USING_MOCK } from "@/lib/api";
 import { isPayable } from "@/lib/format";
 import { logout } from "./actions";
 import { PortalNav } from "./PortalNav";
@@ -11,7 +11,9 @@ export const metadata: Metadata = { title: { default: "Área de cliente", templa
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
   if (!session) redirect("/entrar");
-  const payable = (await getInvoices()).filter((i) => isPayable(i.status)).length;
+  const [invoices, tickets] = await Promise.all([getInvoices(), getTickets()]);
+  const payable = invoices.filter((i) => isPayable(i.status)).length;
+  const waiting = tickets.filter((t) => t.status === "AGUARDA_CLIENTE").length;
 
   return (
     <div className="min-h-dvh bg-paper">
@@ -36,7 +38,7 @@ export default async function PortalLayout({ children }: { children: React.React
       </header>
       <div className="mx-auto grid max-w-[84rem] gap-8 px-5 py-8 sm:px-8 md:grid-cols-[12rem_1fr] md:py-12">
         <aside className="md:sticky md:top-8 md:self-start">
-          <PortalNav payable={payable} />
+          <PortalNav payable={payable} waiting={waiting} />
         </aside>
         <main id="conteudo" className="min-w-0">{children}</main>
       </div>

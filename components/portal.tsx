@@ -1,6 +1,6 @@
 // Peças do portal de clientes, partilhadas com a pré-visualização na página inicial.
-import { date, daysUntil, invoiceStatus, projectStatus, toneClass, type Tone } from "@/lib/format";
-import type { InvoiceStatus, Milestone, Project, ProjectStatus } from "@/lib/types";
+import { date, daysUntil, invoiceStatus, projectStatus, ticketStatus, toneClass, type Tone } from "@/lib/format";
+import type { InvoiceStatus, Milestone, Project, ProjectStatus, TicketStatus } from "@/lib/types";
 
 export function Pill({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   return (
@@ -13,6 +13,10 @@ export function Pill({ tone, children }: { tone: Tone; children: React.ReactNode
 
 export const ProjectPill = ({ status }: { status: ProjectStatus }) => (
   <Pill tone={projectStatus[status].tone}>{projectStatus[status].label}</Pill>
+);
+
+export const TicketPill = ({ status }: { status: TicketStatus }) => (
+  <Pill tone={ticketStatus[status].tone}>{ticketStatus[status].label}</Pill>
 );
 
 export const InvoicePill = ({ status }: { status: InvoiceStatus }) => (

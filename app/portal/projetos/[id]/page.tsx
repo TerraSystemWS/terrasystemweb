@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { InvoicePill, MilestoneBar, ProjectPill, Timeline } from "@/components/portal";
-import { getInvoices, getProject } from "@/lib/api";
-import { date, dateTime, escudos } from "@/lib/format";
+import { InvoicePill, MilestoneBar, ProjectPill, TicketPill, Timeline } from "@/components/portal";
+import { documentHref, getDocuments, getInvoices, getProject, getTickets } from "@/lib/api";
+import { date, dateTime, documentKind, escudos } from "@/lib/format";
 import type { Deliverable } from "@/lib/types";
 
 type Props = { params: Promise<{ id: string }> };
@@ -17,9 +17,11 @@ const kindLabel: Record<Deliverable["kind"], string> = { ambiente: "Ambiente", d
 
 export default async function Projeto({ params }: Props) {
   const { id } = await params;
-  const [project, invoices] = await Promise.all([getProject(id), getInvoices()]);
+  const [project, invoices, allTickets, allDocs] = await Promise.all([getProject(id), getInvoices(), getTickets(), getDocuments()]);
   if (!project) notFound();
   const related = invoices.filter((i) => i.projectId === project.id);
+  const tickets = allTickets.filter((t) => t.projectId === project.id);
+  const docs = allDocs.filter((d) => d.projectId === project.id);
 
   return (
     <div>
@@ -105,6 +107,50 @@ export default async function Projeto({ params }: Props) {
               ))}
             </ul>
           </section>
+
+          <section aria-labelledby="suporte" className="rounded-2xl border border-line bg-white p-6">
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 id="suporte" className="font-display text-xl font-semibold">Pedidos de suporte</h2>
+              <Link href={`/portal/suporte?projeto=${project.id}#novo`} className="text-sm text-brand hover:underline">Novo pedido</Link>
+            </div>
+            {tickets.length ? (
+              <ul className="mt-4 divide-y divide-line">
+                {tickets.map((t) => (
+                  <li key={t.id}>
+                    <Link href={`/portal/suporte/${t.id}`} className="flex items-center justify-between gap-4 py-3 hover:text-brand">
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">{t.subject}</span>
+                        <span className="text-sm text-ink-mute">{t.number}</span>
+                      </span>
+                      <TicketPill status={t.status} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-4 text-sm text-ink-mute">Ainda não há pedidos para este projeto.</p>
+            )}
+          </section>
+
+          {docs.length > 0 && (
+            <section aria-labelledby="documentos" className="rounded-2xl border border-line bg-white p-6">
+              <div className="flex items-baseline justify-between gap-4">
+                <h2 id="documentos" className="font-display text-xl font-semibold">Documentos</h2>
+                <Link href="/portal/documentos" className="text-sm text-brand hover:underline">Todos os documentos</Link>
+              </div>
+              <ul className="mt-4 divide-y divide-line">
+                {docs.slice(0, 4).map((d) => (
+                  <li key={d.id} className="flex items-center justify-between gap-4 py-3">
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium">{d.title}</span>
+                      <span className="text-sm text-ink-mute">{documentKind[d.kind]}, {date(d.date)}</span>
+                    </span>
+                    <a href={documentHref(d)} download className="shrink-0 text-sm text-brand hover:underline">Descarregar<span className="sr-only"> {d.title}</span></a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {related.length > 0 && (
             <section aria-labelledby="faturas" className="rounded-2xl border border-line bg-white p-6">

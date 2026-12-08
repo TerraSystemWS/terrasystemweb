@@ -40,3 +40,8 @@ Contrato completo em [docs/API.md](docs/API.md). Todo o acesso a dados está em 
 | Dados de demonstração | `lib/mock.ts` |
 | Cores e tipografia | `@theme` em `app/globals.css` |
 | Relevo do hero | `components/TerrainHero.tsx` |
+| Textos PT/EN das páginas públicas | `components/pages/*.tsx` (objeto `t`) e `lib/i18n.ts` (rotas, menu, rodapé) |
+| Privacidade e termos | `content/legal/<pt\|en>/*.md` |
+| Página de estado | `lib/status.ts` (dados ilustrativos até ligar à monitorização) |
+| Assistente "Pergunte" | `lib/assistant.ts` (instruções) e `app/api/pergunte/route.ts`; precisa de `ANTHROPIC_API_KEY` |
+| Suporte e documentos (demo) | `mockTickets` e `mockDocuments` em `lib/mock.ts` |

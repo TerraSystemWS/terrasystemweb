@@ -89,3 +89,43 @@ export type Invoice = {
   paidAt?: string;
   lines: InvoiceLine[];
 };
+
+// ---------- Suporte (pedidos por projeto) ----------
+// Prioridade e tempos de resposta seguem o contrato de manutenção (content/arquivo/engenharia/sla.md).
+export type TicketStatus = "ABERTO" | "EM_ANALISE" | "AGUARDA_CLIENTE" | "RESOLVIDO";
+export type TicketPriority = "BAIXA" | "MEDIA" | "ALTA" | "CRITICA";
+
+export type TicketMessage = {
+  date: string; // ISO datetime
+  author: string;
+  from: "cliente" | "terrasystem";
+  text: string;
+};
+
+export type Ticket = {
+  id: string;
+  number: string; // ex.: SUP-0142
+  projectId: string;
+  subject: string;
+  status: TicketStatus;
+  priority: TicketPriority;
+  createdAt: string;
+  updatedAt: string;
+  firstResponseAt?: string;
+  resolvedAt?: string;
+  messages: TicketMessage[];
+};
+
+// ---------- Documentos do cliente ----------
+export type DocumentKind = "contrato" | "proposta" | "ata" | "relatorio" | "manual" | "tecnico";
+
+export type ClientDocument = {
+  id: string;
+  projectId?: string;
+  title: string;
+  kind: DocumentKind;
+  date: string; // ISO date
+  format: "PDF" | "DOCX" | "XLSX" | "ZIP";
+  sizeKb: number;
+  signed?: boolean;
+};

@@ -71,7 +71,9 @@ function height(scene: Scene, x: number, y: number, t: number, p: Pointer | null
   return h;
 }
 
-export function TerrainHero() {
+export function TerrainHero({ locale = "pt" }: { locale?: "pt" | "en" }) {
+  const en = locale === "en";
+  const num = (n: number) => n.toLocaleString(en ? "en-US" : "pt-PT");
   const canvas = useRef<HTMLCanvasElement>(null);
   const [readout, setReadout] = useState<{ x: number; y: number; m: number } | null>(null);
   const [scene, setScene] = useState<Scene | null>(null);
@@ -239,14 +241,16 @@ export function TerrainHero() {
           className="pointer-events-none absolute z-10 hidden -translate-y-full translate-x-3 rounded bg-white/90 px-2 py-1 font-mono text-xs text-ink shadow-sm ring-1 ring-line md:block"
           style={{ left: readout.x, top: readout.y - 6 }}
         >
-          {readout.m >= 0 ? `${Math.min(readout.m, scene?.peakM ?? readout.m).toLocaleString("pt-PT")} m` : "mar"}
+          {readout.m >= 0 ? `${num(Math.min(readout.m, scene?.peakM ?? readout.m))} m` : en ? "sea" : "mar"}
         </div>
       )}
       {scene && (
         <p className="absolute bottom-4 right-5 z-10 hidden max-w-sm text-right text-xs text-ink-mute sm:block sm:right-8">
-          {scene.name}, {scene.coords}. Ponto mais alto: {scene.peakName}, {scene.peakM.toLocaleString("pt-PT")} m.
+          {scene.name}, {en ? scene.coords.replace(/ O$/, " W") : scene.coords}. {en ? "Highest point" : "Ponto mais alto"}: {scene.peakName}, {num(scene.peakM)} m.
           <br />
-          Relevo aproximado, calculado agora no seu browser; passe o cursor para medir a altitude.
+          {en
+            ? "Approximate relief, computed right now in your browser; move the cursor to measure the altitude."
+            : "Relevo aproximado, calculado agora no seu browser; passe o cursor para medir a altitude."}
         </p>
       )}
     </>

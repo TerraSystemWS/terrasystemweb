@@ -24,7 +24,7 @@ function logoFor(id: string): string | null {
   return null;
 }
 
-export function ClientLogos() {
+export function ClientLogos({ locale = "pt" }: { locale?: "pt" | "en" }) {
   return (
     <ul className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3 lg:grid-cols-5">
       {clients.map((c) => {
@@ -49,7 +49,7 @@ export function ClientLogos() {
               )}
               <span className="text-xs text-ink-mute group-hover:text-brand">
                 {c.url.replace(/^https?:\/\/(www\.)?/, "")}
-                <span className="sr-only"> (abre noutro separador)</span>
+                <span className="sr-only">{locale === "en" ? " (opens in a new tab)" : " (abre noutro separador)"}</span>
               </span>
             </a>
           </li>
