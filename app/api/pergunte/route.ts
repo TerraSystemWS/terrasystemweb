@@ -1,10 +1,10 @@
 // POST /api/pergunte — { question, history?, locale? } → texto em streaming (markdown simples).
 import { ASSISTANT_ENABLED, ASSISTANT_PROVIDER, LIMITS, localAnswer } from "@/lib/assistant";
-import { answer, logError, type Turn } from "@/lib/assistant-providers";
+import { answer, isBusy, logError, type Turn } from "@/lib/assistant-providers";
 import type { Locale } from "@/lib/i18n";
 
 // Uma resposta nunca deve demorar mais do que isto; evita o FUNCTION_INVOCATION_TIMEOUT.
-export const maxDuration = 90;
+export const maxDuration = 60;
 
 // Limite por IP, em memória: chega para travar abusos simples numa instância.
 // Em produção com várias instâncias, a proteção principal é o Vercel Firewall.
@@ -67,7 +67,12 @@ export async function POST(req: Request) {
       } catch (error) {
         if (!abort.signal.aborted) {
           logError(ASSISTANT_PROVIDER, error);
-          controller.enqueue(encoder.encode(pt ? "\n\nO assistente não está disponível agora. Tente mais tarde ou escreva para comercial@terrasystem.cv." : "\n\nThe assistant is unavailable right now. Try later or write to comercial@terrasystem.cv."));
+          const busy = isBusy(error);
+          controller.enqueue(encoder.encode(
+            busy
+              ? (pt ? "\n\nO assistente está muito procurado neste momento. Tente de novo daqui a um minuto ou escreva para comercial@terrasystem.cv." : "\n\nThe assistant is very busy right now. Try again in a minute or write to comercial@terrasystem.cv.")
+              : (pt ? "\n\nO assistente não está disponível agora. Tente mais tarde ou escreva para comercial@terrasystem.cv." : "\n\nThe assistant is unavailable right now. Try later or write to comercial@terrasystem.cv."),
+          ));
         }
       } finally {
         controller.close();

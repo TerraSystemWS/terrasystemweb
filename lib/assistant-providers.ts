@@ -37,15 +37,15 @@ const BLOCKED = new Set<string>([FinishReason.SAFETY, FinishReason.RECITATION, F
 // Modelos a tentar por ordem: o configurado e, se esse não existir na conta ou estiver
 // sem quota (plano gratuito), os de reserva. Cada modelo tem quota própria.
 function geminiModels(): string[] {
-  return [...new Set([MODELS.gemini, "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"])];
+  return [...new Set([MODELS.gemini, "gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"])];
 }
 
 const SKIP_TO_NEXT = new Set([400, 403, 404, 429, 500, 503]);
 
 async function* googleGemini(turns: Turn[], signal: AbortSignal): AsyncGenerator<Chunk> {
   // Sem as novas tentativas automáticas do SDK (até 5, com esperas de 60 s), que
-  // esgotavam o tempo da função; cada pedido tem no máximo 30 s.
-  gemini ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, httpOptions: { timeout: 30_000, retryOptions: { attempts: 1 } } });
+  // esgotavam o tempo da função; cada pedido tem no máximo 20 s.
+  gemini ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, httpOptions: { timeout: 20_000, retryOptions: { attempts: 1 } } });
   const contents = turns.map((t) => ({ role: t.role === "assistant" ? "model" : "user", parts: [{ text: t.content }] }));
   const models = geminiModels();
   for (let i = 0; i < models.length; i++) {
@@ -78,13 +78,19 @@ async function* googleGemini(turns: Turn[], signal: AbortSignal): AsyncGenerator
     } catch (error) {
       const last = i === models.length - 1;
       if (started || last || signal.aborted || !(error instanceof ApiError) || !SKIP_TO_NEXT.has(error.status)) throw error;
-      console.warn(`[pergunte] gemini ${model} falhou (${error.status}), a tentar ${models[i + 1]}:`, error.message.slice(0, 300));
+      console.warn(`[pergunte] gemini ${model} falhou (${error.status}), a tentar ${models[i + 1]}`);
     }
   }
 }
 
 export function answer(provider: Provider, turns: Turn[], signal: AbortSignal): AsyncGenerator<Chunk> {
   return provider === "claude" ? claude(turns, signal) : googleGemini(turns, signal);
+}
+
+// A Google ou a Anthropic estão sobrecarregadas ou sem quota: vale a pena tentar daqui a pouco.
+export function isBusy(error: unknown): boolean {
+  const status = error instanceof Anthropic.APIError || error instanceof ApiError ? error.status : 0;
+  return status === 429 || status === 503 || status === 529;
 }
 
 export function logError(provider: Provider, error: unknown) {
