@@ -12,7 +12,7 @@ export type Provider = "gemini" | "claude";
 export const ASSISTANT_PROVIDER: Provider = process.env.TERRA_ASSISTANT_PROVIDER?.trim().toLowerCase() === "claude" ? "claude" : "gemini";
 
 export const MODELS: Record<Provider, string> = {
-  gemini: process.env.TERRA_GEMINI_MODEL || "gemini-2.5-flash",
+  gemini: process.env.TERRA_GEMINI_MODEL || "gemini-3.8-flash",
   claude: process.env.TERRA_CLAUDE_MODEL || "claude-opus-5-5",
 };
 

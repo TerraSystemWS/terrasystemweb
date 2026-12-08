@@ -34,10 +34,11 @@ async function* claude(turns: Turn[], signal: AbortSignal): AsyncGenerator<Chunk
 
 const BLOCKED = new Set<string>([FinishReason.SAFETY, FinishReason.RECITATION, FinishReason.BLOCKLIST, FinishReason.PROHIBITED_CONTENT, FinishReason.SPII]);
 
-// Modelos a tentar por ordem: o configurado e, se esse não existir na conta ou estiver
-// sem quota (plano gratuito), os de reserva. Cada modelo tem quota própria.
+// Modelos a tentar por ordem: o configurado e, se esse estiver sobrecarregado, lento,
+// sem quota ou não existir na conta, os de reserva. Cada modelo tem quota própria.
+// (Os 2.5 já não estão disponíveis para contas novas: dão 404.)
 function geminiModels(): string[] {
-  return [...new Set([MODELS.gemini, "gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"])].slice(0, 3);
+  return [...new Set([MODELS.gemini, "gemini-3.5-flash-lite", "gemini-3.5-flash"])].slice(0, 3);
 }
 
 const SKIP_TO_NEXT = new Set([400, 403, 404, 429, 500, 503]);
