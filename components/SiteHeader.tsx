@@ -25,7 +25,7 @@ export function SiteHeader({ locale = "pt" }: { locale?: Locale }) {
           <LangSwitch locale={locale} />
           <SearchButton locale={locale} />
           {/* No telemóvel só o ícone, para o cabeçalho caber numa linha. */}
-          <Link href="/portal" aria-label={t.clientArea} title={t.clientArea} className="btn btn-primary btn-sm ml-1 shrink-0 whitespace-nowrap max-sm:size-9 max-sm:px-0">
+          <Link href="/portal" aria-label={t.clientArea} title={t.clientArea} className="btn btn-primary btn-sm ml-1 shrink-0 whitespace-nowrap max-sm:size-9 max-sm:justify-center max-sm:gap-0 max-sm:px-0">
             <svg aria-hidden className="sm:hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></svg>
             <span className="max-sm:sr-only">{t.clientArea}</span>
           </Link>
