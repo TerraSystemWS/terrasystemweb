@@ -32,11 +32,11 @@ export type Relief = { cols: number; rows: number; mPerCell: number; peak: { i: 
 export async function loadRelief(id: string): Promise<Relief> {
   const res = await fetch(`/relief/${id}.json`);
   if (!res.ok) throw new Error(`relevo ${id}: ${res.status}`);
-  const j = (await res.json()) as Omit<Relief, "data"> & { data: string };
-  const bin = atob(j.data);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return { ...j, data: new Int16Array(bytes.buffer) };
+  const j = (await res.json()) as Omit<Relief, "data"> & { d: number[] };
+  // Cada valor é a diferença para o anterior na mesma linha (ver scripts/build-relief.mjs).
+  const data = new Int16Array(j.d.length);
+  for (let k = 0; k < j.d.length; k++) data[k] = k % j.cols ? data[k - 1] + j.d[k] : j.d[k];
+  return { cols: j.cols, rows: j.rows, mPerCell: j.mPerCell, peak: j.peak, data };
 }
 
 // Escolhe uma cena diferente da última vista neste browser.

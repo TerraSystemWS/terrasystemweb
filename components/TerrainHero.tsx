@@ -79,6 +79,30 @@ export function TerrainHero({ locale = "pt" }: { locale?: "pt" | "en" }) {
     const maxLand = Math.max(1, relief.peak.m);
     const step = landStep(maxLand);
     const calib = scene.peakM / maxLand; // a leitura bate com a altitude oficial do pico
+    // Ilhéus com poucas células (ex.: o Ilhéu de Santa Maria, na Praia) ficam abaixo da
+    // resolução do ecrã e as isolinhas podem perdê-los: desenham-se à parte, à escala
+    // mas com um tamanho mínimo visível.
+    const islets: { x: number; y: number; n: number }[] = [];
+    {
+      const seen = new Uint8Array(data.length);
+      for (let k = 0; k < data.length; k++) {
+        if (seen[k] || data[k] <= COAST) continue;
+        const stack = [k];
+        seen[k] = 1;
+        let n = 0, sx = 0, sy = 0;
+        while (stack.length) {
+          const q = stack.pop()!;
+          n++;
+          sx += q % gc;
+          sy += Math.floor(q / gc);
+          for (const d of [1, -1, gc, -gc]) {
+            const r = q + d;
+            if (r >= 0 && r < data.length && !seen[r] && data[r] > COAST) { seen[r] = 1; stack.push(r); }
+          }
+        }
+        if (n >= 2 && n <= 40) islets.push({ x: sx / n, y: sy / n, n });
+      }
+    }
     let w = 0, h = 0, dpr = 1, cell = 6, cols = 0, rows = 0;
     let base = new Float32Array(0), field = new Float32Array(0);
     let ox = 0, oy = 0, scale = 1;
@@ -164,6 +188,16 @@ export function TerrainHero({ locale = "pt" }: { locale?: "pt" | "en" }) {
       ctx.setLineDash([6, 4]);
       contour(ctx, field, cols, rows, cell, COAST);
       ctx.setLineDash([]);
+
+      // Ilhéus pequenos, sempre visíveis.
+      ctx.strokeStyle = `rgba(16,73,126,${0.95 * ease})`;
+      ctx.lineWidth = 1.2;
+      for (const it of islets) {
+        const r = Math.max(2.5, (Math.sqrt(it.n) * scale) / 2);
+        ctx.beginPath();
+        ctx.arc(ox + it.x * scale, oy + it.y * scale, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
 
       // 4. Tudo esbatido nas bordas da grelha, para não se ver o retângulo dos dados
       // (nem as ilhas vizinhas cortadas a direito).

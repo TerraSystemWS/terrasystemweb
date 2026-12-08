@@ -7,13 +7,17 @@ Espelho do projeto "Site TerraSystem" no Todoist. Prioridade de p1 (urgente) a p
 - [x] Variáveis de ambiente na Vercel (login do portal, `ENABLE_EXPERIMENTAL_COREPACK`)
 - [x] `GEMINI_API_KEY` na Vercel: o assistente responde com Gemini (gemini-3.8-flash, reservas 3.5-flash-lite e 3.5-flash). Para o Claude: `TERRA_ASSISTANT_PROVIDER=claude` + `ANTHROPIC_API_KEY` com crédito, e redeploy.
 - [x] Domínio terrasystem.cv ligado à Vercel
-- [x] Formulário de contacto envia email (SMTP da conta Google; `SMTP_USER` e `SMTP_PASS` na Vercel)
-- [ ] **p1** Pôr `SMTP_USER` e `SMTP_PASS` (palavra-passe de aplicação Google) na Vercel e fazer redeploy
+- [x] Formulário de contacto envia email (SMTP da conta Google; `SMTP_USER` e `SMTP_PASS` na Vercel, testado)
+- [x] Email do site passou a terra.systemltd@gmail.com; saíram os botões de email do rodapé e do início
+- [x] Assistente junto com o Contacto e botão de mensagens no canto inferior direito
+- [x] Hero com o relevo real das ilhas (costa a tracejado, curvas de nível, batimetria, ilhéus)
+- [ ] **p1** Apagar a palavra-passe de aplicação Google que foi escrita no chat (criar outra, atualizar a Vercel, redeploy).
 - [ ] **p2** Trocar a palavra-passe da área de cliente (`node scripts/hash-password.mjs`, atualizar `.env.local` e Vercel).
 - [ ] **p2** Rever privacidade e termos com um jurista (`content/legal/`): Lei 133/V/2001 alterada pela 41/VIII/2013, CNPD, prazos, foro.
 - [ ] **p2** Proteção do login contra robôs: limite por IP e Turnstile ou Vercel BotID em `/entrar` e `/api/pergunte`.
 - [ ] **p3** Logótipos que faltam em `public/clientes/`: BN, STJ, INE, CNAD, Eme, Africa Business.
 - [ ] **p3** Decidir se o assistente pode ligar para o `/arquivo` (fica menos discreto).
+- [ ] **p3** Decidir para onde vão as mensagens do formulário: por omissão terra.systemltd@gmail.com; `CONTACT_TO` na Vercel para mudar.
 
 ## Falta: backend (módulo `terra` na Gossi)
 
@@ -36,3 +40,4 @@ Espelho do projeto "Site TerraSystem" no Todoist. Prioridade de p1 (urgente) a p
 - [ ] **p4** Página de carreiras e estágios.
 - [ ] **p4** Assistente do portal com os dados do cliente.
 - [ ] **p4** Versão em inglês do arquivo técnico.
+- [ ] **p4** Mapa do hero: nome dos ilhéus e localidades ao passar o cursor.
