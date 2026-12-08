@@ -35,3 +35,11 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# env
+.env*.local
+.env
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts

@@ -1,34 +1,42 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# terrasystem.cv
 
-## Getting Started
+Site da TerraSystem — Soluções Informáticas, Lda.
 
-First, run the development server:
+- **Site público**: início, serviços, laboratório, sobre e contacto
+- **Área de cliente** (`/portal`): estado dos projetos, marcos, entregas, contratos de manutenção, faturas e pagamento online (Vinti4, via Pagu)
+- **Arquivo técnico** (`/arquivo`): portfólio em formato de documentação. Fora do menu e do Google (`noindex`); chega-se pelo link discreto no rodapé ou pela pesquisa ⌘K
+
+Next.js 16 (App Router, Turbopack), React 19, Tailwind CSS 4, TypeScript.
+
+## Correr
 
 ```bash
-npm run dev
-# or
-yarn dev
+pnpm install
+pnpm dev          # http://localhost:3000
+pnpm build && pnpm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sem `TERRA_API_URL` o site usa os dados de exemplo de `lib/mock.ts`. O acesso à área de cliente
+vem de variáveis de ambiente (ver `.env.example`): o email, uma hash scrypt da palavra-passe e um
+segredo para assinar o cookie. A palavra-passe nunca está no código. Em local ficam em `.env.local`
+(fora do git); na Vercel, em Settings → Environment Variables. Nova hash: `node scripts/hash-password.mjs`.
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+## Ligar ao backend
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+O backend vai ser um módulo `terra` do core-api da Gossi (Spring Boot). Basta definir:
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+```bash
+TERRA_API_URL=https://api.gossi.com
+```
 
-## Learn More
+Contrato completo em [docs/API.md](docs/API.md). Todo o acesso a dados está em `lib/api.ts`.
 
-To learn more about Next.js, take a look at the following resources:
+## Onde mexer
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+| O quê | Onde |
+|---|---|
+| Páginas do arquivo | `content/arquivo/<secção>/<página>.md` (frontmatter + markdown) |
+| Secções do arquivo | `SECTIONS` em `lib/arquivo.ts` |
+| Dados de demonstração | `lib/mock.ts` |
+| Cores e tipografia | `@theme` em `app/globals.css` |
+| Relevo do hero | `components/TerrainHero.tsx` |

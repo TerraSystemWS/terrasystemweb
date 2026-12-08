@@ -1,0 +1,181 @@
+// Dados estáticos usados enquanto o módulo `terra` do core-api não existe
+// (TERRA_API_URL vazio). Projetos e faturas de exemplo — não são clientes reais.
+// O acesso é controlado por lib/local-auth.ts (credenciais em variáveis de ambiente).
+import type { Invoice, Project, Session } from "./types";
+
+export const mockSession: Session = {
+  userId: "1001",
+  email: process.env.TERRA_PORTAL_EMAIL ?? "",
+  name: "TerraSystem",
+  company: "Conta interna, dados de exemplo",
+};
+
+export const mockProjects: Project[] = [
+  {
+    id: "portal-institucional",
+    code: "SAS11",
+    name: "Portal institucional",
+    summary:
+      "Novo site público com área de notícias, documentos e concursos, gerido a partir de um painel próprio.",
+    status: "EM_CURSO",
+    progress: 62,
+    startedAt: "2026-09-15",
+    dueAt: "2027-01-30",
+    stack: ["Next.js 16", "Spring Boot", "PostgreSQL", "Cloudflare R2"],
+    milestones: [
+      { id: "m1", title: "Levantamento e proposta aprovada", due: "2026-09-20", doneAt: "2026-09-18" },
+      { id: "m2", title: "Design das páginas principais", due: "2026-10-15", doneAt: "2026-10-17" },
+      { id: "m3", title: "Frontend público", description: "Páginas, notícias, pesquisa e versão móvel.", due: "2026-11-30", doneAt: "2026-12-02" },
+      { id: "m4", title: "Painel de gestão de conteúdos", description: "Utilizadores, permissões e publicação de documentos.", due: "2026-12-22" },
+      { id: "m5", title: "Migração de conteúdos antigos", due: "2027-01-15" },
+      { id: "m6", title: "Formação da equipa e entrada em produção", due: "2027-01-30" },
+    ],
+    updates: [
+      { date: "2026-12-05T16:20:00Z", author: "Ailton Duarte", text: "Painel de gestão: permissões por departamento concluídas. Falta o fluxo de aprovação de documentos." },
+      { date: "2026-12-02T10:05:00Z", author: "Ailton Duarte", text: "Frontend público entregue no ambiente de testes. Aguardamos as vossas observações até 12 de dezembro." },
+      { date: "2026-11-14T09:30:00Z", author: "Ailton Duarte", text: "Pesquisa no site ativa (texto integral em português, com tolerância a acentos)." },
+    ],
+    deliverables: [
+      { name: "Ambiente de testes", kind: "ambiente", url: "https://staging.exemplo.cv", note: "Atualizado a cada entrega" },
+      { name: "Proposta comercial SAS11", kind: "documento" },
+      { name: "Guia de estilo e maquetas", kind: "documento" },
+    ],
+  },
+  {
+    id: "manutencao-sla",
+    code: "SAS08",
+    name: "Manutenção e suporte técnico",
+    summary:
+      "Monitorização, cópias de segurança diárias, atualizações de segurança e correção de falhas com tempos de resposta contratados.",
+    status: "MANUTENCAO",
+    progress: 100,
+    startedAt: "2026-01-01",
+    stack: ["Docker", "EasyPanel", "Amazon S3", "Uptime Kuma"],
+    milestones: [
+      { id: "s1", title: "Inventário da infraestrutura e acesso por VPN", due: "2026-01-10", doneAt: "2026-01-09" },
+      { id: "s2", title: "Backups automáticos para Amazon S3", due: "2026-01-20", doneAt: "2026-01-19" },
+      { id: "s3", title: "Teste de recuperação — 4.º trimestre", due: "2026-12-15" },
+    ],
+    updates: [
+      { date: "2026-12-01T08:00:00Z", author: "Monitorização", text: "Relatório de novembro: disponibilidade de 99,92%, nenhum incidente crítico." },
+      { date: "2026-11-21T19:40:00Z", author: "Ailton Duarte", text: "Certificado SSL renovado automaticamente. Validade até fevereiro de 2027." },
+    ],
+    deliverables: [
+      { name: "Relatório mensal — novembro 2026", kind: "documento" },
+      { name: "Contrato de manutenção", kind: "documento" },
+    ],
+    sla: {
+      availabilityTarget: 99.5,
+      availabilityLastMonth: 99.92,
+      openTickets: 1,
+      lastBackupAt: "2026-12-08T03:00:00Z",
+      lastRestoreTestAt: "2026-09-14",
+    },
+  },
+  {
+    id: "app-inscricoes",
+    code: "SAS06",
+    name: "App de inscrições (Android)",
+    summary: "Aplicação móvel para inscrições em formações, com notificações e leitura de QR code à entrada.",
+    status: "ENTREGUE",
+    progress: 100,
+    startedAt: "2026-03-02",
+    dueAt: "2026-06-30",
+    deliveredAt: "2026-06-24",
+    stack: ["Flutter", "REST API", "Firebase Cloud Messaging"],
+    milestones: [
+      { id: "a1", title: "Protótipo navegável", due: "2026-03-30", doneAt: "2026-03-27" },
+      { id: "a2", title: "Versão beta para testes internos", due: "2026-05-15", doneAt: "2026-05-20" },
+      { id: "a3", title: "Publicação na Play Store", due: "2026-06-30", doneAt: "2026-06-24" },
+    ],
+    updates: [
+      { date: "2026-06-24T14:00:00Z", author: "Ailton Duarte", text: "Publicada na Play Store. Código-fonte e credenciais entregues em mão." },
+    ],
+    deliverables: [
+      { name: "App na Play Store", kind: "app", url: "https://play.google.com" },
+      { name: "Código-fonte (repositório)", kind: "codigo" },
+      { name: "Manual de utilização", kind: "documento" },
+    ],
+  },
+];
+
+export const mockInvoices: Invoice[] = [
+  {
+    id: 4021,
+    merchantRef: "TS-2026-0021",
+    number: "FT 2026/021",
+    projectId: "portal-institucional",
+    amount: 25000,
+    currency: "CVE",
+    description: "Portal institucional — 2.ª prestação (entrega do frontend)",
+    originModule: "terra",
+    status: "PENDING",
+    createdAt: "2026-12-02",
+    dueAt: "2026-12-17",
+    lines: [{ description: "Design e implementação do frontend (50%)", quantity: 1, unitAmount: 25000 }],
+  },
+  {
+    id: 4019,
+    merchantRef: "TS-2026-0019",
+    number: "FT 2026/019",
+    projectId: "manutencao-sla",
+    amount: 8000,
+    currency: "CVE",
+    description: "Manutenção e suporte — dezembro de 2026",
+    originModule: "terra",
+    status: "PENDING",
+    createdAt: "2026-12-01",
+    dueAt: "2026-12-10",
+    lines: [
+      { description: "Acompanhamento dedicado (2 h/semana)", quantity: 1, unitAmount: 6000 },
+      { description: "Servidor e armazenamento de backups", quantity: 1, unitAmount: 2000 },
+    ],
+  },
+  {
+    id: 4012,
+    merchantRef: "TS-2026-0012",
+    number: "FT 2026/012",
+    projectId: "manutencao-sla",
+    amount: 8000,
+    currency: "CVE",
+    description: "Manutenção e suporte — novembro de 2026",
+    originModule: "terra",
+    status: "FAILED",
+    createdAt: "2026-11-01",
+    dueAt: "2026-11-10",
+    lines: [
+      { description: "Acompanhamento dedicado (2 h/semana)", quantity: 1, unitAmount: 6000 },
+      { description: "Servidor e armazenamento de backups", quantity: 1, unitAmount: 2000 },
+    ],
+  },
+  {
+    id: 3988,
+    merchantRef: "TS-2026-0008",
+    number: "FT 2026/008",
+    projectId: "portal-institucional",
+    amount: 25000,
+    currency: "CVE",
+    description: "Portal institucional — 1.ª prestação (adjudicação)",
+    originModule: "terra",
+    status: "PAID",
+    createdAt: "2026-09-18",
+    dueAt: "2026-09-30",
+    paidAt: "2026-09-22",
+    lines: [{ description: "Design e implementação do frontend (50%)", quantity: 1, unitAmount: 25000 }],
+  },
+  {
+    id: 3907,
+    merchantRef: "TS-2026-0004",
+    number: "FT 2026/004",
+    projectId: "app-inscricoes",
+    amount: 50000,
+    currency: "CVE",
+    description: "App de inscrições (Android) — entrega final",
+    originModule: "terra",
+    status: "PAID",
+    createdAt: "2026-06-24",
+    dueAt: "2026-07-08",
+    paidAt: "2026-07-03",
+    lines: [{ description: "Aplicação móvel Android", quantity: 1, unitAmount: 50000 }],
+  },
+];
