@@ -82,8 +82,10 @@ export async function sendContact(_: ContactState, form: FormData): Promise<Cont
       });
       if (!res.ok) throw new Error(String(res.status));
     } else {
-      // Sem correio nem backend configurados: só fica no registo do servidor.
+      // Sem correio nem backend configurados. Em desenvolvimento finge o envio;
+      // em produção avisa o visitante, para nenhuma mensagem se perder em silêncio.
       console.warn("[contacto] SMTP não configurado; mensagem não enviada", { topic: data.topic, chars: data.message.length });
+      if (process.env.NODE_ENV === "production") return failed;
     }
   } catch (e) {
     console.error("[contacto] envio falhou", e instanceof Error ? e.message : e);
