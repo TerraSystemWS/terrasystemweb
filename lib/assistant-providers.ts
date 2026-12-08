@@ -37,15 +37,15 @@ const BLOCKED = new Set<string>([FinishReason.SAFETY, FinishReason.RECITATION, F
 // Modelos a tentar por ordem: o configurado e, se esse não existir na conta ou estiver
 // sem quota (plano gratuito), os de reserva. Cada modelo tem quota própria.
 function geminiModels(): string[] {
-  return [...new Set([MODELS.gemini, "gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"])];
+  return [...new Set([MODELS.gemini, "gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"])].slice(0, 3);
 }
 
 const SKIP_TO_NEXT = new Set([400, 403, 404, 429, 500, 503]);
 
 async function* googleGemini(turns: Turn[], signal: AbortSignal): AsyncGenerator<Chunk> {
   // Sem as novas tentativas automáticas do SDK (até 5, com esperas de 60 s), que
-  // esgotavam o tempo da função; cada pedido tem no máximo 20 s.
-  gemini ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, httpOptions: { timeout: 20_000, retryOptions: { attempts: 1 } } });
+  // esgotavam o tempo da função; cada pedido tem no máximo 18 s (3 modelos cabem nos 60 s da função).
+  gemini ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, httpOptions: { timeout: 18_000, retryOptions: { attempts: 1 } } });
   const contents = turns.map((t) => ({ role: t.role === "assistant" ? "model" : "user", parts: [{ text: t.content }] }));
   const models = geminiModels();
   for (let i = 0; i < models.length; i++) {
@@ -77,8 +77,11 @@ async function* googleGemini(turns: Turn[], signal: AbortSignal): AsyncGenerator
       return;
     } catch (error) {
       const last = i === models.length - 1;
-      if (started || last || signal.aborted || !(error instanceof ApiError) || !SKIP_TO_NEXT.has(error.status)) throw error;
-      console.warn(`[pergunte] gemini ${model} falhou (${error.status}), a tentar ${models[i + 1]}`);
+      // Passa ao modelo seguinte se este estiver sobrecarregado, sem quota, inexistente
+      // ou demasiado lento (tempo esgotado ou falha de rede, que não trazem código HTTP).
+      const status = error instanceof ApiError ? error.status : 0;
+      if (started || last || signal.aborted || (status && !SKIP_TO_NEXT.has(status))) throw error;
+      console.warn(`[pergunte] gemini ${model} falhou (${status || (error instanceof Error ? error.name : "erro")}), a tentar ${models[i + 1]}`);
     }
   }
 }
