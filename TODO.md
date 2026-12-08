@@ -13,7 +13,6 @@ Espelho do projeto "Site TerraSystem" no Todoist. Prioridade de p1 (urgente) a p
 - [ ] **p2** Proteção do login contra robôs: limite por IP e Turnstile ou Vercel BotID em `/entrar` e `/api/pergunte`.
 - [ ] **p3** Logótipos que faltam em `public/clientes/`: BN, STJ, INE, CNAD, Eme, Africa Business.
 - [ ] **p3** Decidir se o assistente pode ligar para o `/arquivo` (fica menos discreto).
-- [ ] **p3** Arquivo: atualizar `content/arquivo/plataformas/hotelaria.md` (ainda refere o Hotel Cesária).
 
 ## Falta: backend (módulo `terra` na Gossi)
 

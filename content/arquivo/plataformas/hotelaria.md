@@ -9,7 +9,6 @@ Projetos de presença digital em que o mais importante é a apresentação: foto
 
 | Site | Setor |
 |---|---|
-| [hotelcesaria.com](https://hotelcesaria.com) | Hotelaria |
 | [theviewhotelcv.com](https://theviewhotelcv.com) | Hotelaria |
 | [starstylecelebrityfashion.cv](https://starstylecelebrityfashion.cv) | Moda |
 | [africabusinessconsult.com](https://www.africabusinessconsult.com) | Consultoria |
