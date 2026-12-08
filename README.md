@@ -43,5 +43,5 @@ Contrato completo em [docs/API.md](docs/API.md). Todo o acesso a dados está em 
 | Textos PT/EN das páginas públicas | `components/pages/*.tsx` (objeto `t`) e `lib/i18n.ts` (rotas, menu, rodapé) |
 | Privacidade e termos | `content/legal/<pt\|en>/*.md` |
 | Página de estado | `lib/status.ts` (dados ilustrativos até ligar à monitorização) |
-| Assistente "Pergunte" | `lib/assistant.ts` (instruções) e `app/api/pergunte/route.ts`; precisa de `ANTHROPIC_API_KEY` |
+| Assistente "Pergunte" | `lib/assistant.ts` (instruções, escolha do fornecedor) e `lib/assistant-providers.ts`; Gemini por omissão (`GEMINI_API_KEY`), Claude com `TERRA_ASSISTANT_PROVIDER=claude` e `ANTHROPIC_API_KEY` |
 | Suporte e documentos (demo) | `mockTickets` e `mockDocuments` em `lib/mock.ts` |

@@ -1,3 +1,5 @@
+allowBuilds:
+  protobufjs: false
 minimumReleaseAgeExclude:
   - '@next/env@16.5.1'
   - '@next/eslint-plugin-next@16.5.1'

@@ -5,7 +5,7 @@ Espelho do projeto "Site TerraSystem" no Todoist. Prioridade de p1 (urgente) a p
 ## Falta para pôr online
 
 - [x] Variáveis de ambiente na Vercel (login do portal, `ENABLE_EXPERIMENTAL_COREPACK`)
-- [x] `ANTHROPIC_API_KEY` na Vercel para o assistente (na página Contacto)
+- [ ] **p1** `GEMINI_API_KEY` na Vercel para o assistente (página Contacto). Mudar para o Claude: `TERRA_ASSISTANT_PROVIDER=claude` + `ANTHROPIC_API_KEY` com crédito, e redeploy.
 - [x] Domínio terrasystem.cv ligado à Vercel
 - [ ] **p1** Formulário de contacto enviar email de verdade. Hoje `components/contact/actions.ts` só regista no servidor; ligar a Resend ou Cloudflare Email até o core-api ter `POST /api/terra/contact`.
 - [ ] **p2** Trocar a palavra-passe da área de cliente (`node scripts/hash-password.mjs`, atualizar `.env.local` e Vercel).

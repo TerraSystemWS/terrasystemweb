@@ -24,7 +24,7 @@ As faturas podem ser pagas na área de cliente com cartão da rede Vinti4, atrav
 
 ## Assistente "Pergunte"
 
-O assistente responde automaticamente com um modelo de inteligência artificial (Claude, da Anthropic), a partir da documentação pública da TerraSystem. As respostas podem conter erros ou estar desatualizadas e **não são uma proposta nem um compromisso**. Para decisões, confirme sempre connosco. Não é permitido usar o assistente para fins alheios à TerraSystem nem tentar contornar os seus limites.
+O assistente responde automaticamente com um modelo de inteligência artificial (Gemini, da Google, ou Claude, da Anthropic), a partir da documentação pública da TerraSystem. As respostas podem conter erros ou estar desatualizadas e **não são uma proposta nem um compromisso**. Para decisões, confirme sempre connosco. Não é permitido usar o assistente para fins alheios à TerraSystem nem tentar contornar os seus limites.
 
 ## Página de estado
 

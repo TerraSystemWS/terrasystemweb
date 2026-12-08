@@ -1,13 +1,30 @@
 // Assistente "Pergunte à TerraSystem": responde com base no arquivo técnico.
-// Com ANTHROPIC_API_KEY definido usa o Claude; sem chave, devolve os documentos mais
-// relevantes do arquivo (pesquisa local), para a página funcionar na mesma.
+// Dois fornecedores, à escolha com TERRA_ASSISTANT_PROVIDER:
+//   gemini (por omissão) precisa de GEMINI_API_KEY; modelo em TERRA_GEMINI_MODEL
+//   claude precisa de ANTHROPIC_API_KEY; modelo em TERRA_CLAUDE_MODEL
+// Sem a chave do fornecedor escolhido, devolve os documentos mais relevantes do
+// arquivo (pesquisa local), para a página funcionar na mesma.
 import { corpus } from "./arquivo";
 import type { Locale } from "./i18n";
 
-export const ASSISTANT_MODEL = process.env.TERRA_ASSISTANT_MODEL || "claude-opus-5-5";
-export const ASSISTANT_ENABLED = !!process.env.ANTHROPIC_API_KEY;
+export type Provider = "gemini" | "claude";
 
-export const LIMITS = { question: 600, turns: 6, turnChars: 2000, maxTokens: 1500 };
+export const ASSISTANT_PROVIDER: Provider = process.env.TERRA_ASSISTANT_PROVIDER?.trim().toLowerCase() === "claude" ? "claude" : "gemini";
+
+export const MODELS: Record<Provider, string> = {
+  gemini: process.env.TERRA_GEMINI_MODEL || "gemini-3.8-flash",
+  claude: process.env.TERRA_CLAUDE_MODEL || "claude-opus-5-5",
+};
+
+export const ASSISTANT_ENABLED = ASSISTANT_PROVIDER === "claude" ? !!process.env.ANTHROPIC_API_KEY : !!process.env.GEMINI_API_KEY;
+
+// Para os textos da página: que modelo está a responder.
+export const PROVIDER_LABEL: Record<Provider, { pt: string; en: string }> = {
+  gemini: { pt: "Gemini, o modelo de IA da Google", en: "Gemini, Google's AI model" },
+  claude: { pt: "Claude, o modelo de IA da Anthropic", en: "Claude, Anthropic's AI model" },
+};
+
+export const LIMITS = { question: 600, turns: 6, turnChars: 2000, maxTokens: 1500, maxTokensGemini: 4096 };
 
 let systemCache: string | null = null;
 
@@ -27,7 +44,7 @@ Como responder:
 - Para pedidos de proposta, aponta para a página de contacto (/contacto, ou /en/contact em inglês). Para problemas num sistema de um cliente, aponta para o suporte na área de cliente (/portal/suporte).
 - Não peças nem aceites dados pessoais, palavras-passe ou dados de pagamento. Recusa com simpatia pedidos que nada têm a ver com a TerraSystem e os seus serviços.
 
-Dados da empresa: TerraSystem — Soluções Informáticas, Sociedade Unipessoal, Lda; NIF 282670009; sede em Fazenda, Rua Caixa Económica, Praia; correio comercial@terrasystem.cv. Áreas: software à medida, inteligência artificial aplicada (incluindo assistentes com Claude), cloud e operações, sistemas para instituições (Koha, candidaturas, pagamentos Vinti4), correio com domínio próprio (Zoho Mail ou servidor gerido pela TerraSystem) e um laboratório de robótica e sistemas embebidos.
+Dados da empresa: TerraSystem — Soluções Informáticas, Sociedade Unipessoal, Lda; NIF 282670009; sede em Fazenda, Rua Caixa Económica, Praia; correio comercial@terrasystem.cv. Áreas: software à medida, inteligência artificial aplicada (incluindo assistentes com Claude ou Gemini), cloud e operações, sistemas para instituições (Koha, candidaturas, pagamentos Vinti4), correio com domínio próprio (Zoho Mail ou servidor gerido pela TerraSystem) e um laboratório de robótica e sistemas embebidos.
 
 <documentos>
 ${docs}
@@ -38,7 +55,7 @@ ${docs}
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const STOP = new Set("a o as os de da do das dos e em no na nos nas um uma para por com que se ou the of and to in for on is are what how do does you your quanto qual quais como".split(" "));
 
-// Sem Claude: pontua os documentos pelas palavras da pergunta e devolve os melhores.
+// Sem modelo de IA: pontua os documentos pelas palavras da pergunta e devolve os melhores.
 export function localAnswer(question: string, locale: Locale): string {
   const words = norm(question).split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w));
   const ranked = corpus()

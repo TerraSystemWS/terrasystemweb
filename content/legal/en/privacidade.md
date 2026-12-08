@@ -28,14 +28,16 @@ We do not sell personal data, do not run targeted advertising and do not use dat
 
 ## The "Ask us" assistant
 
-Questions written in the assistant are sent to the Anthropic API (Claude model), which writes the answer from TerraSystem's public documentation. We do not store questions in a database; they only appear in the technical logs, like any other request. Anthropic does not use data sent through its API to train models. **Do not write personal data, passwords or confidential information in the assistant.**
+Questions written in the assistant are sent to the API of an artificial intelligence provider, which writes the answer from TerraSystem's public documentation: Google (Gemini model) or Anthropic (Claude model). The model in use is shown on the assistant's page. We do not store questions in a database; they only appear in the technical logs, like any other request.
+
+On the free tier of the Gemini API, Google may use questions and answers to improve its products, including human review. Anthropic does not use data sent through its API to train models. **Do not write personal data, passwords or confidential information in the assistant.**
 
 ## Who else has access
 
 Only the processors we need to run the site, and only as far as needed:
 
 - **Vercel Inc.**: site hosting and technical logs;
-- **Anthropic PBC**: generating the assistant's answers;
+- **Google LLC** or **Anthropic PBC**, depending on the model in use: generating the assistant's answers;
 - **SISP — Sociedade Interbancária e Sistemas de Pagamentos**: processing Vinti4 payments;
 - the email provider we use to receive and answer messages.
 

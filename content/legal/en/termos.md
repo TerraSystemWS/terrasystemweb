@@ -26,7 +26,7 @@ Invoices can be paid in the client area with a Vinti4 network card, through the 
 
 ## "Ask us" assistant
 
-The assistant answers automatically using an artificial intelligence model (Claude, by Anthropic), based on TerraSystem's public documentation. Answers may contain errors or be out of date and **are not an offer or a commitment**. Always confirm with us before making decisions. The assistant may not be used for purposes unrelated to TerraSystem or to try to get around its limits.
+The assistant answers automatically using an artificial intelligence model (Gemini, by Google, or Claude, by Anthropic), based on TerraSystem's public documentation. Answers may contain errors or be out of date and **are not an offer or a commitment**. Always confirm with us before making decisions. The assistant may not be used for purposes unrelated to TerraSystem or to try to get around its limits.
 
 ## Status page
 

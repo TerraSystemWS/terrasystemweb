@@ -26,14 +26,16 @@ Não vendemos dados pessoais, não fazemos publicidade direcionada e não usamos
 
 ## O assistente "Pergunte"
 
-As perguntas escritas no assistente são enviadas para a API da Anthropic (modelo Claude), que gera a resposta a partir da documentação pública da TerraSystem. Não guardamos as perguntas numa base de dados; ficam apenas nos registos técnicos, como qualquer outro pedido. A Anthropic não usa os dados enviados pela sua API para treinar modelos. **Não escreva no assistente dados pessoais, palavras-passe ou informação confidencial.**
+As perguntas escritas no assistente são enviadas para a API de um fornecedor de inteligência artificial, que gera a resposta a partir da documentação pública da TerraSystem: a Google (modelo Gemini) ou a Anthropic (modelo Claude). O modelo em uso é indicado na página do assistente. Não guardamos as perguntas numa base de dados; ficam apenas nos registos técnicos, como qualquer outro pedido.
+
+No plano gratuito da API Gemini, a Google pode usar as perguntas e respostas para melhorar os seus produtos, incluindo revisão por pessoas. A Anthropic não usa os dados enviados pela sua API para treinar modelos. **Não escreva no assistente dados pessoais, palavras-passe ou informação confidencial.**
 
 ## Quem mais tem acesso
 
 Só os subcontratantes de que precisamos para pôr o site a funcionar, e só na medida necessária:
 
 - **Vercel Inc.**: alojamento do site e registos técnicos;
-- **Anthropic PBC**: geração das respostas do assistente;
+- **Google LLC** ou **Anthropic PBC**, conforme o modelo em uso: geração das respostas do assistente;
 - **SISP — Sociedade Interbancária e Sistemas de Pagamentos**: processamento dos pagamentos Vinti4;
 - o fornecedor de correio eletrónico que usamos para receber e responder às mensagens.
 
