@@ -3,6 +3,9 @@ import { ASSISTANT_ENABLED, ASSISTANT_PROVIDER, LIMITS, localAnswer } from "@/li
 import { answer, logError, type Turn } from "@/lib/assistant-providers";
 import type { Locale } from "@/lib/i18n";
 
+// Uma resposta nunca deve demorar mais do que isto; evita o FUNCTION_INVOCATION_TIMEOUT.
+export const maxDuration = 90;
+
 // Limite por IP, em memória: chega para travar abusos simples numa instância.
 // Em produção com várias instâncias, a proteção principal é o Vercel Firewall.
 const hits = new Map<string, number[]>();
