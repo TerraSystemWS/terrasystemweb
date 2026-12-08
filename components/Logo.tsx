@@ -16,7 +16,7 @@ export function SearchButton({ compact = false, locale = "pt" }: { compact?: boo
     <button
       type="button"
       data-open-palette
-      className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-white px-3 text-sm text-ink-mute hover:border-sky"
+      className="inline-flex h-9 items-center justify-center gap-2 rounded-full border border-line bg-white px-3 text-sm text-ink-mute hover:border-sky max-sm:w-9 max-sm:px-0"
       aria-label={`${label} (⌘K)`}
     >
       <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
