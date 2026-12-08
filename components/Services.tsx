@@ -151,7 +151,7 @@ function ExtractionPanel() {
           <p className="mt-2 text-ink-soft">
             Concorrente: <span className={mark("bg-mist")}>Agência Ilhéu, Lda</span>, com sede na Praia, NIF{" "}
             <span className={mark("bg-[#f8eed6]")}>123 456 789</span>. Responsável:{" "}
-            <span className={mark("bg-[#e2f1ea]")}>Joana Tavares</span>. Peça veiculada em televisão e redes sociais a partir de{" "}
+            <span className={mark("bg-[#e2f1ea]")}>Edna Maria</span>. Peça veiculada em televisão e redes sociais a partir de{" "}
             <span className={mark("bg-[#f8e3df]")}>3 de março</span>, categoria{" "}
             <span className={mark("bg-mist")}>Campanha integrada</span>.
           </p>
@@ -160,7 +160,7 @@ function ExtractionPanel() {
 {`{
   "concorrente": "Agência Ilhéu, Lda",
   "nif": "123456789",
-  "responsavel": "Joana Tavares",
+  "responsavel": "Edna Maria",
   "meios": ["televisão", "redes sociais"],
   "inicio": "2026-03-03",
   "categoria": "Campanha integrada",
