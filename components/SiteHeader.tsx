@@ -9,7 +9,6 @@ export function SiteHeader({ locale = "pt" }: { locale?: Locale }) {
   const nav = [
     { href: r.services, label: t.nav.services },
     { href: r.lab, label: t.nav.lab },
-    { href: r.ask, label: t.nav.ask },
     { href: r.about, label: t.nav.about },
     { href: r.contact, label: t.nav.contact },
   ];

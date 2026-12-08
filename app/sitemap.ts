@@ -6,7 +6,6 @@ const pages: { key: PageKey; priority: number; changeFrequency: "weekly" | "mont
   { key: "contact", priority: 0.8, changeFrequency: "yearly" },
   { key: "about", priority: 0.7, changeFrequency: "yearly" },
   { key: "lab", priority: 0.6, changeFrequency: "monthly" },
-  { key: "ask", priority: 0.6, changeFrequency: "monthly" },
   { key: "status", priority: 0.4, changeFrequency: "daily" },
   { key: "privacy", priority: 0.2, changeFrequency: "yearly" },
   { key: "terms", priority: 0.2, changeFrequency: "yearly" },

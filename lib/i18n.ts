@@ -15,7 +15,6 @@ export const routes = {
     lab: "/laboratorio",
     about: "/sobre",
     contact: "/contacto",
-    ask: "/pergunte",
     status: "/estado",
     privacy: "/privacidade",
     terms: "/termos",
@@ -26,7 +25,6 @@ export const routes = {
     lab: "/en/lab",
     about: "/en/about",
     contact: "/en/contact",
-    ask: "/en/ask",
     status: "/en/status",
     privacy: "/en/privacy",
     terms: "/en/terms",
@@ -52,7 +50,7 @@ export function alternatesEn(page: PageKey) {
 
 export const chrome = {
   pt: {
-    nav: { services: "Serviços", lab: "Laboratório", ask: "Pergunte", about: "Sobre", contact: "Contacto" },
+    nav: { services: "Serviços", lab: "Laboratório", about: "Sobre", contact: "Contacto" },
     navLabel: "Principal",
     navLabelMobile: "Principal (móvel)",
     clientArea: "Área de cliente",
@@ -71,7 +69,7 @@ export const chrome = {
     },
   },
   en: {
-    nav: { services: "Services", lab: "Lab", ask: "Ask us", about: "About", contact: "Contact" },
+    nav: { services: "Services", lab: "Lab", about: "About", contact: "Contact" },
     navLabel: "Main",
     navLabelMobile: "Main (mobile)",
     clientArea: "Client area",

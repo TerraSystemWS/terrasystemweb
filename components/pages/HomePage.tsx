@@ -228,7 +228,7 @@ export function HomePage({ locale }: { locale: Locale }) {
           </div>
         </div>
         <div className="mx-auto max-w-[84rem] px-5 pb-16 sm:px-8">
-          <p className="text-ink-soft">{s.askLine} <Link href={r.ask} className="text-brand hover:underline">{s.askLink}</Link>.</p>
+          <p className="text-ink-soft">{s.askLine} <Link href={r.contact} className="text-brand hover:underline">{s.askLink}</Link>.</p>
         </div>
       </section>
     </>
