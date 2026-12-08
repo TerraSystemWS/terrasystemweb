@@ -24,7 +24,7 @@ export function SiteHeader({ locale = "pt" }: { locale?: Locale }) {
         </nav>
         <div className="flex items-center gap-1.5">
           <LangSwitch locale={locale} />
-          {locale === "pt" && <SearchButton />}
+          <SearchButton locale={locale} />
           <Link href="/portal" className="btn btn-primary btn-sm ml-1">{t.clientArea}</Link>
         </div>
       </div>
