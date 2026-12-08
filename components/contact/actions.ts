@@ -1,6 +1,29 @@
 "use server";
 
+import { headers } from "next/headers";
 import { API_URL, USING_MOCK } from "@/lib/api";
+import { MAIL_ENABLED, sendMail } from "@/lib/mail";
+
+const TOPICS: Record<string, string> = {
+  novo: "Novo projeto",
+  manutencao: "Manutenção de um sistema existente",
+  ia: "Inteligência artificial",
+  correio: "Correio com domínio próprio",
+  outro: "Outro",
+};
+
+// Limite por IP, em memória: trava envios em série de robôs simples.
+const hits = new Map<string, number[]>();
+function limited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60 * 60_000);
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5000) hits.clear();
+  return recent.length > 5;
+}
+
+const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ");
 
 export type ContactState = { ok: boolean; message: string; errors?: Partial<Record<"name" | "email" | "message", string>> } | null;
 
@@ -14,6 +37,14 @@ export async function sendContact(_: ContactState, form: FormData): Promise<Cont
   };
 
   const en = form.get("locale") === "en";
+  const sent = {
+    ok: true,
+    message: en ? `Message sent. We'll reply to ${data.email} within two working days.` : `Mensagem enviada. Respondemos para ${data.email} em até dois dias úteis.`,
+  };
+  const failed = { ok: false, message: en ? "The message was not sent. Try again or write to comercial@terrasystem.cv." : "A mensagem não foi enviada. Tente de novo ou escreva para comercial@terrasystem.cv." };
+
+  // Campo escondido que só os robôs preenchem: finge sucesso e não envia nada.
+  if (String(form.get("website") ?? "")) return sent;
   const errors: NonNullable<ContactState>["errors"] = {};
   if (!data.name) errors.name = en ? "Write your name." : "Escreva o seu nome.";
   if (!/^\S+@\S+\.\S+$/.test(data.email)) errors.email = en ? "Write a valid email address, for example name@company.com." : "Escreva um endereço de correio válido, por exemplo nome@empresa.cv.";
@@ -21,24 +52,42 @@ export async function sendContact(_: ContactState, form: FormData): Promise<Cont
   if (data.name.length > 200 || data.organization.length > 200 || data.message.length > 5000) errors.message = en ? "The message is too long." : "A mensagem é demasiado longa.";
   if (Object.keys(errors).length) return { ok: false, message: en ? "Fix the highlighted fields." : "Corrija os campos assinalados.", errors };
 
-  if (USING_MOCK) {
-    // Sem backend: regista no servidor. Com o módulo terra: POST /api/terra/contact.
-    console.info("[contacto]", data);
-  } else {
-    try {
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  if (limited(ip)) {
+    return { ok: false, message: en ? "Too many messages in a row. Write to comercial@terrasystem.cv." : "Muitas mensagens seguidas. Escreva para comercial@terrasystem.cv." };
+  }
+
+  try {
+    if (MAIL_ENABLED) {
+      await sendMail({
+        subject: `[Site] ${TOPICS[data.topic] ?? "Contacto"}: ${oneLine(data.name)}${data.organization ? `, ${oneLine(data.organization)}` : ""}`,
+        replyTo: { name: oneLine(data.name), address: data.email },
+        text: [
+          `Nome: ${data.name}`,
+          `Correio: ${data.email}`,
+          `Instituição: ${data.organization || "-"}`,
+          `Assunto: ${TOPICS[data.topic] ?? data.topic}`,
+          `Língua do site: ${en ? "inglês" : "português"}`,
+          "",
+          data.message,
+          "",
+          "Responda a este email para responder diretamente ao remetente.",
+        ].join("\n"),
+      });
+    } else if (!USING_MOCK) {
       const res = await fetch(`${API_URL}/api/terra/contact`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
       if (!res.ok) throw new Error(String(res.status));
-    } catch (e) {
-      console.error("[contacto] envio falhou", e);
-      return { ok: false, message: en ? "The message was not sent. Try again or write to comercial@terrasystem.cv." : "A mensagem não foi enviada. Tente de novo ou escreva para comercial@terrasystem.cv." };
+    } else {
+      // Sem correio nem backend configurados: só fica no registo do servidor.
+      console.warn("[contacto] SMTP não configurado; mensagem não enviada", { topic: data.topic, chars: data.message.length });
     }
+  } catch (e) {
+    console.error("[contacto] envio falhou", e instanceof Error ? e.message : e);
+    return failed;
   }
-  return {
-    ok: true,
-    message: en ? `Message sent. We'll reply to ${data.email} within two working days.` : `Mensagem enviada. Respondemos para ${data.email} em até dois dias úteis.`,
-  };
+  return sent;
 }

@@ -37,8 +37,12 @@ export function ContactForm({ locale = "pt" }: { locale?: Locale }) {
 
   const err = state?.errors ?? {};
   return (
-    <form action={action} noValidate className="grid gap-5 rounded-2xl border border-line bg-white p-6 md:p-8">
+    <form action={action} noValidate className="relative grid gap-5 rounded-2xl border border-line bg-white p-6 md:p-8">
       <input type="hidden" name="locale" value={locale} />
+      {/* Armadilha para robôs: invisível para pessoas e leitores de ecrã. */}
+      <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label>
+      </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label={s.name} name="name" error={err.name} autoComplete="name" />
         <Field label={s.email} name="email" type="email" error={err.email} autoComplete="email" />
