@@ -1,16 +1,14 @@
 ---
-title: Hotelaria e marcas
-summary: Sites para hotéis e marcas de moda e consultoria em Cabo Verde.
+title: Sites de marca
+summary: Sites de apresentação para marcas e empresas de consultoria em Cabo Verde.
 order: 5
 status: Em produção
 ---
 
-Projetos de presença digital em que o mais importante é a apresentação: fotografia, reservas e contacto rápido, em várias línguas.
+Projetos de presença digital em que o mais importante é a apresentação: fotografia, conteúdo claro e contacto rápido, em várias línguas.
 
 | Site | Setor |
 |---|---|
-| [theviewhotelcv.com](https://theviewhotelcv.com) | Hotelaria |
-| [starstylecelebrityfashion.cv](https://starstylecelebrityfashion.cv) | Moda |
 | [africabusinessconsult.com](https://www.africabusinessconsult.com) | Consultoria |
 
 ## Quando usamos WordPress
